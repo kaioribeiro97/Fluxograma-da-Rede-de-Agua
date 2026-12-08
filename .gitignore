@@ -1,0 +1,12 @@
+# Script de atualização: contém dados de acesso ao banco, não vai para o GitHub
+atualizacao_Python.py
+*.local.py
+
+# Dados gerados pelo script. O arquivo oficial fica no ramo "dados" do GitHub,
+# sobrescrito a cada atualização; aqui fica só a cópia local para testes.
+data/monitoramento.json
+consolidado_monitoramento.csv
+
+# Python
+__pycache__/
+*.pyc
