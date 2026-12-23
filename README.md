@@ -13,7 +13,8 @@ js/
   config.js           ÁREAS DISPONÍVEIS e parâmetros (limiar do FP, horas sem dados etc.)
   app.js              liga tudo: rotas, busca, tema, impressão, data dos dados
   mapa.js             carregamento do SVG, zoom/arraste e minimapa
-  rede.js             leitura dos equipamentos e das ligações (data-conexoes)
+  rede.js             leitura dos equipamentos e das ligações (data-conexoes); RedeGeo para áreas GeoJSON
+  geojson.js          monta o desenho de uma área a partir das camadas exportadas do GIS
   dados.js            leitura do monitoramento.json, telemetria e Fator de Pesquisa
   painel.js           painel do equipamento, gráficos e modais
   status.js           sem dados recentes, alarmes do FP, rota e tooltip
@@ -21,6 +22,7 @@ js/
   analises.js         ranking do FP e tabela de balanço
   manobra.js          simulação de manobra
   inicio.js           tela inicial com o mapa do DF
+geo/<área>/*.geojson  camadas do GIS (rede, conjuntos, componentes) das áreas em GeoJSON
 data/mapa-df.json     limites das RAs (fonte: caefleury/geodata-distrito-federal-brasil, BSD-2-Clause)
 *.svg                 fluxogramas (Inkscape) e legenda
 ```
@@ -68,3 +70,53 @@ funcionam na simulação.
 
 1. Salve o SVG na raiz do projeto.
 2. Acrescente uma linha em `AREAS`, no `js/config.js` (o campo `ra` é o nome da RA no mapa inicial).
+
+## Áreas a partir do GIS (GeoJSON) — em teste
+
+Em vez de desenhar o SVG, a área pode ser montada direto das camadas exportadas do GIS
+(exemplo: **Vale do Amanhecer 2.0**, em `geo/vale-do-amanhecer/`). O site gera o desenho no
+navegador, e o painel, a telemetria, o FP, o balanço, a manobra, a impressão e o minimapa
+funcionam do mesmo jeito.
+
+Exporte em **GeoJSON, WGS84 (EPSG:4326)**, uma camada por arquivo:
+
+| Arquivo | Geometria | Campos usados |
+|---|---|---|
+| `rede.geojson` | linhas | `diameter`/`diametro`, `material`, `tiposistema` (`P` = adutora, `D` = distribuição), `codunidade` |
+| `conjuntos.geojson` | polígonos | nome do conjunto (`Conjunto`) e, se houver, nº de imóveis (`COUNT_cod_cter_t` ou `imoveis`) |
+| `componentes.geojson` | pontos | mesmos nomes dos atributos do SVG, sem o `data-` |
+
+Campos da camada de componentes (um ponto por macro, VRP, reservatório, válvula…):
+
+- `nomenclatura`: código igual ao do banco (ex.: `VRP.VAM.016`, `VZ1.RAP.VAM.001`). É ele que liga o ponto à telemetria.
+- `equipamento`: `Reservatório`, `Macro`, `VRP`, `VRP/Macro`, `Válvula`, `Booster`… (define o símbolo).
+- `fonte`: `sim` nos pontos de onde a água entra (reservatório, chegada de adutora). Reservatórios já contam como fonte.
+- opcionais: `nome`, `status`, `diametro`, `ligacoes`, `imagem`, `tipo`, `estado`, `voltas`,
+  `localizacao`, `ultima_manobra`, `pressao_montante`, `volume_total`, `observacao`…
+  (`_` vira `-`: `pressao_montante` equivale a `data-pressao-montante`).
+
+O ponto não precisa estar exatamente sobre a linha: ele é encaixado no trecho mais próximo (até 10 m).
+Também não é preciso informar as ligações (`data-conexoes`): a topologia sai da geometria. Trechos que
+dividem um vértice estão ligados, e uma ponta a menos de 0,5 m de outro trecho também conta como ligada.
+Na manobra, fica sem água tudo o que perde o caminho até uma fonte. Trechos em malha, alimentados
+pelos dois lados, continuam abastecidos. Um conjunto é considerado afetado quando algum trecho de
+distribuição a até 8 m dele fica sem água.
+
+Antes de subir os arquivos, **apague os campos com dados pessoais** (`creator`, `updatedby` etc.),
+porque o repositório é público.
+
+Para incluir a área, acrescente em `AREAS` (`js/config.js`):
+
+```js
+{ id: 'minha-area', nome: 'Minha Área', ra: 'planaltina', ponto: [-47.65, -15.68],
+  geojson: { rede: 'geo/minha-area/rede.geojson', conjuntos: 'geo/minha-area/conjuntos.geojson',
+             componentes: 'geo/minha-area/componentes.geojson',
+             campos: { conjunto: 'Conjunto', imoveis: 'COUNT_cod_cter_t' } } },
+```
+
+Se os nomes das colunas forem outros, informe-os em `campos` (`diametro`, `material`, `sistema`,
+`unidade`, `conjunto`, `imoveis`).
+
+> Os componentes atuais do Vale do Amanhecer 2.0 são **de teste**: as posições foram escolhidas
+> na rede só para demonstrar o funcionamento. Os códigos são reais, por isso aparecem dados.
+
