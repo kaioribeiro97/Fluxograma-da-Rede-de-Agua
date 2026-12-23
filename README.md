@@ -117,8 +117,8 @@ Para incluir a área, acrescente em `AREAS` (`js/config.js`):
 Se os nomes das colunas forem outros, informe-os em `campos` (`diametro`, `material`, `sistema`,
 `unidade`, `conjunto`, `imoveis`).
 
-**Mapa de fundo:** as áreas em GeoJSON mostram um mapa de ruas por baixo da rede (CARTO Voyager,
-com dados do OpenStreetMap). O botão 🗺️ da barra liga e desliga o mapa. O servidor, o nível de zoom e a opacidade
+**Mapa de fundo:** as áreas em GeoJSON mostram um mapa de ruas por baixo da rede (Esri World Street Map; se ele falhar,
+o site passa sozinho para o OpenStreetMap). O botão 🗺️ da barra liga e desliga o mapa. Os servidores, o nível de zoom e a opacidade
 ficam em `MAPA_FUNDO`, no `js/config.js`. O minimapa não mostra o mapa de fundo, porque o navegador
 não carrega imagens externas dentro de uma miniatura.
 
