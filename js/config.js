@@ -34,6 +34,18 @@ export const DADOS_URLS = [
 ];
 export const MAPA_DF_URL = 'data/mapa-df.json';
 
+// Mapa de fundo (estilo ruas) das áreas em GeoJSON. Blocos (tiles) na projeção Web Mercator.
+//   {s} = subdomínio, {z}/{x}/{y} = bloco. Para usar o OpenStreetMap padrão:
+//   url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', subdominios: '', atribuicao: '© OpenStreetMap contributors'
+export const MAPA_FUNDO = {
+    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+    subdominios: 'abcd',
+    zoom: 17,            // nível de detalhe (17 ≈ ruas e nomes legíveis ao aproximar)
+    maxBlocos: 150,      // área muito grande: reduz o zoom até caber nesse número de blocos
+    opacidade: 0.85,
+    atribuicao: '© OpenStreetMap contributors © CARTO',
+};
+
 // --- Parâmetros ajustáveis ---
 export const LIMIAR_FP = 0.4;                         // Fator de Pesquisa crítico
 export const JANELA_NOTURNA = { inicio: 0, fim: 6 };  // horas, inclusivo (00:00 a 06:59)
