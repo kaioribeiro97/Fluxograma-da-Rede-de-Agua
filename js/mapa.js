@@ -3,7 +3,7 @@
 // =========================================================================
 import { ESCALA_INICIAL, ESCALA_MIN, ESCALA_MAX, LIMIAR_ARRASTO_PX } from './config.js';
 import { criarRede, obterDadosElemento } from './rede.js';
-import { geojsonParaSvg } from './geojson.js';
+import { geojsonParaSvg, vigiarMapaFundo } from './geojson.js';
 
 const svgWrapper = document.getElementById('svg-wrapper');
 const svgViewport = document.getElementById('svg-viewport');
@@ -195,6 +195,7 @@ export async function carregarArea(area) {
     mapa.area = area;
     mapa.svgTexto = svgData;
     mapa.rede = criarRede(mapa.svg);
+    vigiarMapaFundo(mapa.svg);
 
     // Teclado e leitores de tela
     mapa.svg.querySelectorAll('.interactive-element').forEach(el => {

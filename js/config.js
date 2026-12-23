@@ -35,15 +35,23 @@ export const DADOS_URLS = [
 export const MAPA_DF_URL = 'data/mapa-df.json';
 
 // Mapa de fundo (estilo ruas) das áreas em GeoJSON. Blocos (tiles) na projeção Web Mercator.
-//   {s} = subdomínio, {z}/{x}/{y} = bloco. Para usar o OpenStreetMap padrão:
-//   url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', subdominios: '', atribuicao: '© OpenStreetMap contributors'
+// Servidores sem chave de acesso, em ordem de preferência: se os blocos de um
+// falharem, o site passa sozinho para o próximo.
+//   url: {z} = zoom, {x}/{y} = bloco, {s} = um dos subdomínios (opcional)
 export const MAPA_FUNDO = {
-    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-    subdominios: 'abcd',
+    servidores: [
+        {   // Esri World Street Map: estilo parecido com o Google Maps
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+            atribuicao: 'Mapa © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors',
+        },
+        {   // OpenStreetMap padrão
+            url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            atribuicao: '© OpenStreetMap contributors',
+        },
+    ],
     zoom: 17,            // nível de detalhe (17 ≈ ruas e nomes legíveis ao aproximar)
     maxBlocos: 150,      // área muito grande: reduz o zoom até caber nesse número de blocos
     opacidade: 0.85,
-    atribuicao: '© OpenStreetMap contributors © CARTO',
 };
 
 // --- Parâmetros ajustáveis ---

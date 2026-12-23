@@ -244,24 +244,60 @@ const latParaY = (lat, z) => { const r = lat * Math.PI / 180; return (1 - Math.l
 const xParaLon = (x, z) => x / 2 ** z * 360 - 180;
 const yParaLat = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
 
+const servidoresFundo = () => (MAPA_FUNDO && MAPA_FUNDO.servidores) || [];
+
+function urlDoBloco(servidor, z, x, y) {
+    const sub = servidor.subdominios || '';
+    return servidor.url.replace('{s}', sub ? sub[(x + y) % sub.length] : '')
+        .replace('{z}', z).replace('{x}', x).replace('{y}', y);
+}
+
 function blocosDoMapa(lim, P) {
-    if (!MAPA_FUNDO || !MAPA_FUNDO.url) return [];
+    if (!servidoresFundo().length) return [];
     let z = MAPA_FUNDO.zoom || 17, x0, x1, y0, y1;
     for (;; z--) {
         x0 = Math.floor(lonParaX(lim.lonO, z)); x1 = Math.floor(lonParaX(lim.lonL, z));
         y0 = Math.floor(latParaY(lim.latN, z)); y1 = Math.floor(latParaY(lim.latS, z));
         if ((x1 - x0 + 1) * (y1 - y0 + 1) <= (MAPA_FUNDO.maxBlocos || 150) || z <= 10) break;
     }
-    const sub = MAPA_FUNDO.subdominios || '';
     const blocos = [];
     for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
         const [ax, ay] = P([xParaLon(x, z), yParaLat(y, z)]);
         const [bx, by] = P([xParaLon(x + 1, z), yParaLat(y + 1, z)]);
-        const s = sub ? sub[(x + y) % sub.length] : '';
-        const url = MAPA_FUNDO.url.replace('{s}', s).replace('{z}', z).replace('{x}', x).replace('{y}', y);
-        blocos.push({ url, x: ax, y: ay, w: bx - ax, h: by - ay });
+        blocos.push({ url: urlDoBloco(servidoresFundo()[0], z, x, y), z, bx: x, by: y, x: ax, y: ay, w: bx - ax, h: by - ay });
     }
     return blocos;
+}
+
+// Troca de servidor: chamado depois que o SVG entra na página.
+// Se vários blocos falharem (servidor fora do ar, bloqueado pela rede da
+// empresa ou pedindo chave), passa todos para o próximo servidor da lista.
+export function vigiarMapaFundo(svg) {
+    const grupo = svg && svg.querySelector('#geo-mapa-fundo');
+    if (!grupo) return;
+    const servidores = servidoresFundo();
+    const imagens = [...grupo.querySelectorAll('image[data-bloco]')];
+    const limite = Math.min(3, imagens.length);
+    let atual = 0, falhas = 0;
+    grupo.addEventListener('error', () => {
+        if (++falhas < limite) return;
+        falhas = 0;
+        atual++;
+        if (atual >= servidores.length) {
+            console.warn('Mapa de fundo indisponível em todos os servidores.');
+            grupo.style.display = 'none';
+            const a = svg.querySelector('#geo-atribuicao');
+            if (a) a.style.display = 'none';
+            return;
+        }
+        console.warn('Mapa de fundo: trocando para', servidores[atual].url);
+        imagens.forEach(img => {
+            const [z, x, y] = img.dataset.bloco.split('/').map(Number);
+            img.setAttribute('href', urlDoBloco(servidores[atual], z, x, y));
+        });
+        const a = svg.querySelector('#geo-atribuicao');
+        if (a) a.textContent = servidores[atual].atribuicao || '';
+    }, true);
 }
 
 // =========================================================================
@@ -356,7 +392,7 @@ function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, 
     if (fundo.length) {
         // +0,3 m em cada bloco para não aparecer fresta entre eles
         out.push(`<g id="geo-mapa-fundo" opacity="${MAPA_FUNDO.opacidade ?? 0.85}" pointer-events="none">`);
-        fundo.forEach(b => out.push(`<image href="${att(b.url)}" x="${num(b.x, 2)}" y="${num(b.y, 2)}" width="${num(b.w + 0.3, 2)}" height="${num(b.h + 0.3, 2)}" preserveAspectRatio="none"/>`));
+        fundo.forEach(b => out.push(`<image href="${att(b.url)}" data-bloco="${b.z}/${b.bx}/${b.by}" x="${num(b.x, 2)}" y="${num(b.y, 2)}" width="${num(b.w + 0.3, 2)}" height="${num(b.h + 0.3, 2)}" preserveAspectRatio="none"/>`));
         out.push('</g>');
     }
 
@@ -401,8 +437,8 @@ function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, 
     out.push('</g>');
 
     out.push(legenda(MARGEM_M / 2, MARGEM_M, esc));
-    if (fundo.length && MAPA_FUNDO.atribuicao) {
-        out.push(`<text id="geo-atribuicao" x="${num(largura - 10)}" y="${num(altura - 10)}" text-anchor="end" font-size="${num(10 * esc)}" font-family="Inter, Arial, sans-serif" fill="#3e4c59" stroke="#ffffff" stroke-width="${num(3 * esc)}" paint-order="stroke" pointer-events="none">${att(MAPA_FUNDO.atribuicao)}</text>`);
+    if (fundo.length && servidoresFundo()[0].atribuicao) {
+        out.push(`<text id="geo-atribuicao" x="${num(largura - 10)}" y="${num(altura - 10)}" text-anchor="end" font-size="${num(10 * esc)}" font-family="Inter, Arial, sans-serif" fill="#3e4c59" stroke="#ffffff" stroke-width="${num(3 * esc)}" paint-order="stroke" pointer-events="none">${att(servidoresFundo()[0].atribuicao)}</text>`);
     }
     out.push('</svg>');
     return out.join('\n');
