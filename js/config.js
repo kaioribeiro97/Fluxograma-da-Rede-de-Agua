@@ -5,12 +5,24 @@
 //   svg   -> arquivo do fluxograma (na raiz do projeto)
 //   ra    -> região administrativa no mapa inicial (nome do arquivo em data/mapa-df.json)
 //   ponto -> opcional: [longitude, latitude] para marcar um ponto no mapa em vez de pintar a RA inteira
+//   geojson -> em vez de "svg": camadas exportadas do GIS (ver README, seção GeoJSON)
+//              { rede, conjuntos, componentes, campos }  (campos: nomes das colunas, se diferentes do padrão)
 // =========================================================================
 export const AREAS = [
     { id: 'paranoa', nome: 'Paranoá', svg: 'Paranoa.svg', ra: 'paranoa' },
     { id: 'vicente-pires', nome: 'Vicente Pires', svg: 'Vicente.svg', ra: 'vicente-pires' },
     { id: 'vale-do-amanhecer', nome: 'Vale do Amanhecer', svg: 'Vale do Amanhecer.svg', ra: 'planaltina' },
     { id: 'park-way', nome: 'Park Way', svg: 'Parkway.svg', ra: 'park-way' },
+    // Teste: área montada direto das camadas do GIS (os componentes ainda são ilustrativos)
+    {
+        id: 'vale-do-amanhecer-2', nome: 'Vale do Amanhecer 2.0', ra: 'planaltina', ponto: [-47.6495, -15.6788],
+        geojson: {
+            rede: 'geo/vale-do-amanhecer/rede.geojson',
+            conjuntos: 'geo/vale-do-amanhecer/conjuntos.geojson',
+            componentes: 'geo/vale-do-amanhecer/componentes.geojson',
+            campos: { conjunto: 'Conjunto', imoveis: 'COUNT_cod_cter_t' },
+        },
+    },
 ];
 
 // Arquivo único de monitoramento. A primeira opção é a cópia local (gerada pelo

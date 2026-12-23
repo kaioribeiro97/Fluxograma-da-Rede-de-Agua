@@ -589,6 +589,7 @@ body.na-inicio #minimapa { display: none !important; }
 .ra-pino circle { fill: var(--cor-manobra); stroke: #fff; stroke-width: 2; transition: r 0.15s; }
 .ra-pino:hover circle, .ra-pino:focus-visible circle, .ra-pino.realce circle { r: 9; }
 .ra-pino:focus { outline: none; }
+.ra-pino .ra-rotulo { pointer-events: auto; }
 .inicio-mapa .nota { font-size: 0.72rem; color: var(--text-muted); margin: 8px 4px 0; }
 .inicio-lista { display: flex; flex-direction: column; gap: 12px; }
 .inicio-lista h2 { margin: 0 0 4px; font-size: 1.05rem; }
@@ -729,6 +730,10 @@ body.modo-manobra .interactive-element { cursor: crosshair; }
 .manobra-x { stroke: var(--cor-fechado); stroke-width: 3px; vector-effect: non-scaling-stroke; stroke-linecap: round; }
 .manobra-afetado { fill: rgba(255, 140, 0, 0.18); stroke: var(--cor-manobra); stroke-width: 2px; stroke-dasharray: 6 3; vector-effect: non-scaling-stroke; }
 .manobra-trecho { stroke: var(--cor-manobra) !important; }
+/* Áreas em GeoJSON: o próprio conjunto é pintado */
+.manobra-conjunto { fill: var(--cor-manobra) !important; fill-opacity: 0.45; stroke: var(--cor-manobra) !important; stroke-width: 1.5; }
+path.geo-trecho.highlight-blink { stroke-width: 6px !important; }
+path.geo-conjunto.highlight-blink { fill: var(--cor-rota) !important; fill-opacity: 0.25; }
 .resumo-manobra { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
 .resumo-manobra div { background: var(--input-bg); border-radius: 8px; padding: 8px 10px; }
 .resumo-manobra strong { display: block; font-size: 1.35rem; color: var(--cor-manobra); font-variant-numeric: tabular-nums; }

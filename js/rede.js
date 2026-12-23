@@ -152,3 +152,82 @@ export class Rede {
 export function equipamentoDe(el) {
     return el.closest ? el.closest('.interactive-element') : null;
 }
+
+// =========================================================================
+// REDE GEO: áreas geradas de GeoJSON (ver geojson.js)
+// Em vez de seguir data-conexoes, faz o rastreamento de isolamento:
+// fecha os nós dos equipamentos escolhidos e vê o que perde ligação com as
+// fontes (reservatórios, entradas). Trechos em malha continuam abastecidos.
+// =========================================================================
+export class RedeGeo extends Rede {
+    constructor(raiz) {
+        super(raiz);
+        this.vizinhos = new Map();   // nó -> Set(nós)
+        this.trechos = [];           // { el, nos }
+        this.noDoEquip = new Map();  // elemento -> nó
+        this.conjuntos = [];         // { el, trechos: Set(ids) }
+        const ligar = (a, b) => {
+            if (!this.vizinhos.has(a)) this.vizinhos.set(a, new Set());
+            if (!this.vizinhos.has(b)) this.vizinhos.set(b, new Set());
+            this.vizinhos.get(a).add(b); this.vizinhos.get(b).add(a);
+        };
+        raiz.querySelectorAll('[data-nos]').forEach(el => {
+            const nos = attr(el, 'data-nos').split(/\s+/).filter(Boolean);
+            for (let i = 0; i < nos.length - 1; i++) ligar(nos[i], nos[i + 1]);
+            this.trechos.push({ el, id: attr(el, 'data-trecho'), nos });
+        });
+        this.fontes = [];
+        raiz.querySelectorAll('[data-no]').forEach(el => {
+            const no = attr(el, 'data-no');
+            this.noDoEquip.set(el, no);
+            if (/^(sim|s|true|1)$/i.test(attr(el, 'data-fonte'))) this.fontes.push(no);
+        });
+        raiz.querySelectorAll('[data-trechos]').forEach(el => {
+            this.conjuntos.push({ el, trechos: new Set(attr(el, 'data-trechos').split(/\s+/).filter(Boolean)) });
+        });
+        this.base = this._alcance(new Set());
+    }
+
+    _alcance(fechados) {
+        const vistos = new Set(this.fontes.filter(n => !fechados.has(n)));
+        const fila = [...vistos];
+        while (fila.length) {
+            const n = fila.pop();
+            for (const m of this.vizinhos.get(n) || []) {
+                if (!vistos.has(m) && !fechados.has(m)) { vistos.add(m); fila.push(m); }
+            }
+        }
+        return vistos;
+    }
+
+    // Mesmo contrato da Rede: devolve os iniciais + tudo o que fica sem água.
+    //   parar(el): equipamento que delimita um setor (balanço): o que depende só dele sai do resultado
+    jusante(iniciais, { parar } = {}) {
+        const resultado = new Set(iniciais);
+        const fechados = new Set(iniciais.map(el => this.noDoEquip.get(el)).filter(Boolean));
+        if (!fechados.size) return resultado;
+        const alcance = this._alcance(fechados);
+        const perdido = n => this.base.has(n) && !alcance.has(n) && !fechados.has(n);
+
+        const trechosAfetados = new Set();
+        this.trechos.forEach(t => { if (t.nos.some(perdido)) { resultado.add(t.el); trechosAfetados.add(t.id); } });
+        this.noDoEquip.forEach((no, el) => { if (perdido(no)) resultado.add(el); });
+        this.conjuntos.forEach(c => { if ([...c.trechos].some(id => trechosAfetados.has(id))) resultado.add(c.el); });
+
+        if (parar) {
+            const ini = new Set(iniciais);
+            [...resultado].filter(el => !ini.has(el) && this.noDoEquip.has(el) && parar(el)).forEach(el => {
+                this.jusante([el]).forEach(x => { if (x !== el && !ini.has(x)) resultado.delete(x); });
+            });
+        }
+        return resultado;
+    }
+
+    // Na malha não há "fornecedor" único: o rastreamento já considera os anéis
+    fornecedores() { return new Set(); }
+}
+
+// Escolhe o tipo de rede conforme a origem do desenho
+export function criarRede(raiz) {
+    return raiz.getAttribute && raiz.getAttribute('data-topologia') === 'geo' ? new RedeGeo(raiz) : new Rede(raiz);
+}

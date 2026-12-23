@@ -45,6 +45,7 @@ const CAMPOS = [
     // Válvulas de manobra (quando forem cadastradas no SVG)
     ['tipo', 'Tipo', '🔩'], ['estado', 'Estado', '🔩'], ['voltas', 'Nº de Voltas', '🔄'],
     ['localizacao', 'Localização', '📍'], ['ultimaManobra', 'Última Manobra', '🗓️'],
+    ['material', 'Material', '🧱'], ['observacao', 'Observação', '📝'],
 ];
 
 function statusOperacional(status) {

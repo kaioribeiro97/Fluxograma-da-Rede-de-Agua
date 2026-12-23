@@ -54,6 +54,7 @@ export function alternarFechamento(el) {
 function limparCamada() {
     document.querySelectorAll('#camada-manobra').forEach(c => c.remove());
     document.querySelectorAll('.manobra-trecho').forEach(e => e.classList.remove('manobra-trecho'));
+    document.querySelectorAll('.manobra-conjunto').forEach(e => e.classList.remove('manobra-conjunto'));
 }
 
 const numero = v => {
@@ -79,6 +80,8 @@ function textosDasCaixas(svg) {
 }
 
 function localidadesDaCaixa(svg, caixa) {
+    // Áreas em GeoJSON: o nome vem do atributo do conjunto
+    if (caixa.dataset.localidade) return [caixa.dataset.localidade];
     const c = caixaNaRaiz(svg, caixa);
     if (!c) return [];
     return textosDasCaixas(svg)
@@ -115,6 +118,7 @@ function recalcular() {
     // Localidades (texto dentro das caixas de área)
     const localidades = [];
     caixas.forEach(cx => localidadesDaCaixa(svg, cx).forEach(l => { if (!localidades.includes(l)) localidades.push(l); }));
+    if (caixas.some(cx => cx.dataset.localidade)) localidades.sort((x, y) => x.localeCompare(y, 'pt-BR', { numeric: true }));
 
     // Ligações: usa o cadastro do equipamento fechado; sem ele, soma os equipamentos logo a jusante
     let ligacoes = 0, ligacoesExatas = true;
@@ -126,7 +130,16 @@ function recalcular() {
         equipamentos.filter(e => rede.fornecedores(e).has(f)).forEach(e => { ligacoes += numero(e.dataset.ligacoes) || 0; });
     });
 
-    resultado = { fechados: [...fechados], equipamentos, caixas, trechos, localidades, alternativas, ligacoes, ligacoesExatas };
+    // Áreas em GeoJSON: soma os imóveis cadastrados nos conjuntos afetados
+    let rotuloLigacoes = 'ligações (cadastro)';
+    const comImoveis = caixas.filter(cx => numero(cx.dataset.imoveis) !== null);
+    if (comImoveis.length) {
+        ligacoes = comImoveis.reduce((s, cx) => s + numero(cx.dataset.imoveis), 0);
+        ligacoesExatas = true;
+        rotuloLigacoes = 'imóveis nos conjuntos';
+    }
+
+    resultado = { fechados: [...fechados], equipamentos, caixas, trechos, localidades, alternativas, ligacoes, ligacoesExatas, rotuloLigacoes };
     desenhar(svg, resultado);
     renderizarGaveta();
 }
@@ -141,7 +154,7 @@ function desenhar(svg, r) {
         g.appendChild(svgNovo('rect', { class: cls, x: c.minX - f, y: c.minY - f, width: c.maxX - c.minX + 2 * f, height: c.maxY - c.minY + 2 * f, rx: 2 / kpx }));
         return c;
     };
-    r.caixas.forEach(el => caixa(el, 'manobra-afetado'));
+    r.caixas.forEach(el => { if (el.dataset.localidade) el.classList.add('manobra-conjunto'); else caixa(el, 'manobra-afetado'); });
     r.equipamentos.forEach(el => caixa(el, 'manobra-afetado'));
     r.trechos.forEach(el => el.classList.add('manobra-trecho'));
     r.fechados.forEach(el => {
@@ -159,6 +172,8 @@ function tipoEquip(el) {
     return obterDadosElemento(el).equip || 'Equipamento';
 }
 
+const svgGeo = () => !!(mapa.svg && mapa.svg.getAttribute('data-topologia') === 'geo');
+
 function renderizarGaveta() {
     if (!ativo) return;
     const corpo = document.getElementById('gaveta-corpo');
@@ -173,6 +188,7 @@ function renderizarGaveta() {
                 <li>em <strong style="color: var(--cor-manobra)">laranja</strong>, os trechos, equipamentos e áreas que ficam sem abastecimento;</li>
                 <li>a lista de localidades e o texto para comunicar à população.</li>
             </ul>
+            ${svgGeo() ? '<p class="nota-metodo"><strong>Área gerada do GIS (GeoJSON):</strong> aqui a simulação usa a própria geometria da rede. Fica sem água tudo o que perde ligação com o reservatório; trechos em malha (alimentados pelos dois lados) continuam abastecidos.</p>' : ''}
             <p class="nota-metodo">Quando as válvulas de manobra forem desenhadas no SVG (com <code>class="interactive-element"</code>, <code>data-equipamento="Válvula"</code> e <code>data-conexoes</code>), elas passam a funcionar aqui automaticamente.</p>`;
         return;
     }
@@ -183,7 +199,7 @@ function renderizarGaveta() {
         <div class="resumo-manobra">
             <div><strong>${r.equipamentos.length}</strong><span>equipamentos afetados</span></div>
             <div><strong>${r.localidades.length}</strong><span>localidades</span></div>
-            <div><strong>${r.ligacoes ? (r.ligacoesExatas ? '' : '≈ ') + fmtNum(r.ligacoes, 0) : '—'}</strong><span>ligações (cadastro)</span></div>
+            <div><strong>${r.ligacoes ? (r.ligacoesExatas ? '' : '≈ ') + fmtNum(r.ligacoes, 0) : '—'}</strong><span>${r.rotuloLigacoes}</span></div>
         </div>
         <h3>Fechados</h3>
         <ul class="lista-manobra">${r.fechados.map((el, i) => `
@@ -235,7 +251,7 @@ Para a realização de serviços na rede de distribuição de água, será neces
 
 Durante o período, poderão ficar sem abastecimento as seguintes localidades:
 ${locais}
-${r.ligacoes ? `\nEstimativa: ${r.ligacoesExatas ? '' : 'cerca de '}${fmtNum(r.ligacoes, 0)} ligações atendidas.\n` : ''}
+${r.ligacoes ? `\nEstimativa: ${r.ligacoesExatas ? '' : 'cerca de '}${fmtNum(r.ligacoes, 0)} ${r.rotuloLigacoes === 'ligações (cadastro)' ? 'ligações atendidas' : r.rotuloLigacoes}.\n` : ''}
 O abastecimento será normalizado gradualmente após a conclusão dos serviços. Recomenda-se o uso consciente da água armazenada.`;
 }
 

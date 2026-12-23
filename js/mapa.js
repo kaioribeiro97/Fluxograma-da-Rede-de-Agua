@@ -2,7 +2,8 @@
 // MAPA: carregamento do SVG, zoom, arraste e minimapa
 // =========================================================================
 import { ESCALA_INICIAL, ESCALA_MIN, ESCALA_MAX, LIMIAR_ARRASTO_PX } from './config.js';
-import { Rede, obterDadosElemento } from './rede.js';
+import { criarRede, obterDadosElemento } from './rede.js';
+import { geojsonParaSvg } from './geojson.js';
 
 const svgWrapper = document.getElementById('svg-wrapper');
 const svgViewport = document.getElementById('svg-viewport');
@@ -193,7 +194,7 @@ export async function carregarArea(area) {
     mapa.svg = svgWrapper.querySelector('svg');
     mapa.area = area;
     mapa.svgTexto = svgData;
-    mapa.rede = new Rede(mapa.svg);
+    mapa.rede = criarRede(mapa.svg);
 
     // Teclado e leitores de tela
     mapa.svg.querySelectorAll('.interactive-element').forEach(el => {
@@ -212,6 +213,13 @@ export async function carregarArea(area) {
 // Cache do texto dos SVGs (também usado pelas análises de todas as áreas)
 const cacheSvg = new Map();
 export async function buscarSvgTexto(area) {
+    // Área exportada do GIS: o SVG é gerado aqui a partir das camadas GeoJSON
+    if (area.geojson) {
+        if (!cacheSvg.has(area.id)) {
+            cacheSvg.set(area.id, geojsonParaSvg(area).catch(err => { console.error('Erro ao montar a área GeoJSON:', err); cacheSvg.delete(area.id); return null; }));
+        }
+        return cacheSvg.get(area.id);
+    }
     if (cacheSvg.has(area.svg)) return cacheSvg.get(area.svg);
     // Tenta o nome como está e, se não existir, a variante com "_" no lugar dos espaços
     const candidatos = [area.svg];
