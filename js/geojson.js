@@ -11,6 +11,7 @@
 // RedeGeo (rede.js) faz o rastreamento de isolamento a partir das fontes.
 // =========================================================================
 import { escaparHtml } from './util.js';
+import { MAPA_FUNDO } from './config.js';
 
 const TOL_ENCAIXE_M = 0.5;       // ponta de trecho "quase" encostando em outro
 const TOL_COMPONENTE_M = 10;     // distância máxima de um componente até a rede
@@ -229,7 +230,38 @@ export async function geojsonParaSvg(area) {
         };
     });
 
-    return montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos });
+    // Mapa de fundo: blocos Web Mercator posicionados pelas coordenadas dos cantos
+    // (numa área do tamanho de uma cidade a diferença entre as projeções é desprezível)
+    const fundo = blocosDoMapa(
+        { lonO: minLon + (0 - esq) / kx, lonL: minLon + (largura - esq) / kx, latN: maxLat + MARGEM_M / ky, latS: maxLat - (altura - MARGEM_M) / ky },
+        P);
+
+    return montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, fundo });
+}
+
+const lonParaX = (lon, z) => (lon + 180) / 360 * 2 ** z;
+const latParaY = (lat, z) => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z; };
+const xParaLon = (x, z) => x / 2 ** z * 360 - 180;
+const yParaLat = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
+
+function blocosDoMapa(lim, P) {
+    if (!MAPA_FUNDO || !MAPA_FUNDO.url) return [];
+    let z = MAPA_FUNDO.zoom || 17, x0, x1, y0, y1;
+    for (;; z--) {
+        x0 = Math.floor(lonParaX(lim.lonO, z)); x1 = Math.floor(lonParaX(lim.lonL, z));
+        y0 = Math.floor(latParaY(lim.latN, z)); y1 = Math.floor(latParaY(lim.latS, z));
+        if ((x1 - x0 + 1) * (y1 - y0 + 1) <= (MAPA_FUNDO.maxBlocos || 150) || z <= 10) break;
+    }
+    const sub = MAPA_FUNDO.subdominios || '';
+    const blocos = [];
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+        const [ax, ay] = P([xParaLon(x, z), yParaLat(y, z)]);
+        const [bx, by] = P([xParaLon(x + 1, z), yParaLat(y + 1, z)]);
+        const s = sub ? sub[(x + y) % sub.length] : '';
+        const url = MAPA_FUNDO.url.replace('{s}', s).replace('{z}', z).replace('{x}', x).replace('{y}', y);
+        blocos.push({ url, x: ax, y: ay, w: bx - ax, h: by - ay });
+    }
+    return blocos;
 }
 
 // =========================================================================
@@ -316,11 +348,17 @@ function atributosDados(props) {
     }).filter(Boolean).join(' ');
 }
 
-function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos }) {
+function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, fundo }) {
     const W = num(largura, 0), H = num(altura, 0);
     const out = [];
     out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" data-topologia="geo" data-area="${att(area.id)}">`);
     out.push(`<rect id="geo-fundo" width="${W}" height="${H}" fill="#fbfcfd"/>`);
+    if (fundo.length) {
+        // +0,3 m em cada bloco para não aparecer fresta entre eles
+        out.push(`<g id="geo-mapa-fundo" opacity="${MAPA_FUNDO.opacidade ?? 0.85}" pointer-events="none">`);
+        fundo.forEach(b => out.push(`<image href="${att(b.url)}" x="${num(b.x, 2)}" y="${num(b.y, 2)}" width="${num(b.w + 0.3, 2)}" height="${num(b.h + 0.3, 2)}" preserveAspectRatio="none"/>`));
+        out.push('</g>');
+    }
 
     // Conjuntos (caixas de área: data-id + data-localidade)
     out.push('<g id="geo-conjuntos">');
@@ -363,6 +401,9 @@ function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos }
     out.push('</g>');
 
     out.push(legenda(MARGEM_M / 2, MARGEM_M, esc));
+    if (fundo.length && MAPA_FUNDO.atribuicao) {
+        out.push(`<text id="geo-atribuicao" x="${num(largura - 10)}" y="${num(altura - 10)}" text-anchor="end" font-size="${num(10 * esc)}" font-family="Inter, Arial, sans-serif" fill="#3e4c59" stroke="#ffffff" stroke-width="${num(3 * esc)}" paint-order="stroke" pointer-events="none">${att(MAPA_FUNDO.atribuicao)}</text>`);
+    }
     out.push('</svg>');
     return out.join('\n');
 }

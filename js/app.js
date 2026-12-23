@@ -21,6 +21,7 @@ const searchInput = document.getElementById('search-input');
 const btnAnalises = document.getElementById('btn-analises');
 const btnManobra = document.getElementById('btn-manobra');
 const btnMinimapa = document.getElementById('btn-minimapa');
+const btnMapaFundo = document.getElementById('btn-mapa-fundo');
 
 // -------------------------------------------------------------------------
 // ROTAS: #/  (início) · #/area/<id> · #/area/<id>/<código do equipamento>
@@ -70,6 +71,7 @@ async function abrirArea(id) {
     searchInput.classList.remove('not-found');
     const svg = await carregarArea(area);
     if (!svg) return;
+    document.body.classList.toggle('area-geo', !!area.geojson);
     atualizarDatalistBusca();
     reiniciarManobra();
     aplicarStatusSeProntos();
@@ -200,6 +202,12 @@ function prepararImpressao() {
     document.getElementById('impressao-manobra').textContent = r ? `🟧 Simulação: ${r.fechados.length} fechado(s), ${r.equipamentos.length} equipamentos e ${r.localidades.length} localidades afetadas` : '';
 }
 
+function alternarMapaFundo(mostrar) {
+    btnMapaFundo.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+    document.body.classList.toggle('sem-mapa-fundo', !mostrar);
+    try { localStorage.setItem('mapaFundo', mostrar ? '1' : '0'); } catch (e) { /* ignora */ }
+}
+
 function alternarMinimapaPref(mostrar) {
     btnMinimapa.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
     alternarMinimapa(mostrar);
@@ -246,6 +254,7 @@ function iniciar() {
     document.getElementById('btn-tema').addEventListener('click', () => aplicarTema(document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro'));
     document.getElementById('btn-imprimir').addEventListener('click', () => window.print());
     btnMinimapa.addEventListener('click', () => alternarMinimapaPref(btnMinimapa.getAttribute('aria-pressed') !== 'true'));
+    btnMapaFundo.addEventListener('click', () => alternarMapaFundo(btnMapaFundo.getAttribute('aria-pressed') !== 'true'));
     window.addEventListener('beforeprint', prepararImpressao);
 
     document.getElementById('btn-zoom-mais').addEventListener('click', zoomIn);
@@ -277,6 +286,9 @@ function iniciar() {
     let prefMini = null;
     try { prefMini = localStorage.getItem('minimapa'); } catch (e) { /* ignora */ }
     alternarMinimapaPref(prefMini !== null ? prefMini === '1' : !window.matchMedia('(max-width: 760px)').matches);
+    let prefFundo = null;
+    try { prefFundo = localStorage.getItem('mapaFundo'); } catch (e) { /* ignora */ }
+    alternarMapaFundo(prefFundo !== '0');
 
     carregarDados().then(() => atualizarStatusDados()).catch(err => { console.error('Erro ao carregar dados:', err); atualizarStatusDados(err); });
     // Atualiza sozinho de tempos em tempos (útil em telas de monitoramento que ficam abertas)

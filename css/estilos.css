@@ -731,6 +731,11 @@ body.modo-manobra .interactive-element { cursor: crosshair; }
 .manobra-afetado { fill: rgba(255, 140, 0, 0.18); stroke: var(--cor-manobra); stroke-width: 2px; stroke-dasharray: 6 3; vector-effect: non-scaling-stroke; }
 .manobra-trecho { stroke: var(--cor-manobra) !important; }
 /* Áreas em GeoJSON: o próprio conjunto é pintado */
+/* Mapa de fundo das áreas em GeoJSON */
+body:not(.area-geo) .so-geo { display: none; }
+body.sem-mapa-fundo #geo-mapa-fundo, body.sem-mapa-fundo #geo-atribuicao { display: none; }
+body:not(.sem-mapa-fundo) .geo-conjunto { fill-opacity: 0.35; }
+body:not(.sem-mapa-fundo) .geo-conjunto.manobra-conjunto { fill-opacity: 0.55; }
 .manobra-conjunto { fill: var(--cor-manobra) !important; fill-opacity: 0.45; stroke: var(--cor-manobra) !important; stroke-width: 1.5; }
 path.geo-trecho.highlight-blink { stroke-width: 6px !important; }
 path.geo-conjunto.highlight-blink { fill: var(--cor-rota) !important; fill-opacity: 0.25; }
