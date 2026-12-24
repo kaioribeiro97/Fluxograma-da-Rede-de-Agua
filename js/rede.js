@@ -177,10 +177,12 @@ export class RedeGeo extends Rede {
             this.trechos.push({ el, id: attr(el, 'data-trecho'), nos });
         });
         this.fontes = [];
+        this.fechadosNormais = new Set(); // válvulas fechadas no cadastro (limites de setor)
         raiz.querySelectorAll('[data-no]').forEach(el => {
             const no = attr(el, 'data-no');
             this.noDoEquip.set(el, no);
             if (/^(sim|s|true|1)$/i.test(attr(el, 'data-fonte'))) this.fontes.push(no);
+            if (attr(el, 'data-fechado-normal') === 'sim' && attr(el, 'data-em-linha') !== 'nao') this.fechadosNormais.add(no);
         });
         raiz.querySelectorAll('[data-trechos]').forEach(el => {
             this.conjuntos.push({ el, trechos: new Set(attr(el, 'data-trechos').split(/\s+/).filter(Boolean)) });
@@ -188,7 +190,8 @@ export class RedeGeo extends Rede {
         this.base = this._alcance(new Set());
     }
 
-    _alcance(fechados) {
+    _alcance(fechadosManobra) {
+        const fechados = new Set([...this.fechadosNormais, ...fechadosManobra]);
         const vistos = new Set(this.fontes.filter(n => !fechados.has(n)));
         const fila = [...vistos];
         while (fila.length) {
@@ -204,7 +207,9 @@ export class RedeGeo extends Rede {
     //   parar(el): equipamento que delimita um setor (balanço): o que depende só dele sai do resultado
     jusante(iniciais, { parar } = {}) {
         const resultado = new Set(iniciais);
-        const fechados = new Set(iniciais.map(el => this.noDoEquip.get(el)).filter(Boolean));
+        // Ventosas, descargas, câmaras… não interrompem a rede
+        const fechados = new Set(iniciais.filter(el => attr(el, 'data-em-linha') !== 'nao')
+            .map(el => this.noDoEquip.get(el)).filter(n => n && !this.fechadosNormais.has(n)));
         if (!fechados.size) return resultado;
         const alcance = this._alcance(fechados);
         const perdido = n => this.base.has(n) && !alcance.has(n) && !fechados.has(n);

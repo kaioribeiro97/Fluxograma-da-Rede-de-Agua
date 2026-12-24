@@ -46,6 +46,13 @@ export function reiniciarManobra() {
     if (ativo) recalcular();
 }
 
+// Áreas em GeoJSON: redesenha as marcas depois do zoom (os ícones mudam de tamanho)
+export function redesenharManobra() {
+    if (!ativo || !resultado || !mapa.svg) return;
+    limparCamada();
+    desenhar(mapa.svg, resultado);
+}
+
 export function alternarFechamento(el) {
     if (fechados.has(el)) fechados.delete(el); else fechados.add(el);
     recalcular();

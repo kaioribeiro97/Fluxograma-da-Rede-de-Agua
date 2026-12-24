@@ -6,12 +6,12 @@ import { carregarDados, situacaoArquivo } from './dados.js';
 import { obterDadosElemento } from './rede.js';
 import {
     mapa, iniciarInteracoes, carregarArea, centralizarElemento, zoomIn, zoomOut, resetZoom,
-    alternarMinimapa, atualizarMinimapa,
+    alternarMinimapa, atualizarMinimapa, aoTransformar,
 } from './mapa.js';
 import { iniciarPainel, abrirPainel, closePanel, redesenharGraficos, elementoNoPainel, atualizarDadosDoPainel } from './painel.js';
-import { aplicarStatusNoMapa, destacarConexoesEmCadeia, removerDestaques, mostrarTooltip, ocultarTooltip } from './status.js';
+import { aplicarStatusNoMapa, redesenharMarcas, destacarConexoesEmCadeia, removerDestaques, mostrarTooltip, ocultarTooltip } from './status.js';
 import { configurarAnalises, abrirAnalises, fecharAnalises, atualizarAnalisesSeAbertas } from './analises.js';
-import { configurarManobra, ativarManobra, desativarManobra, manobraAtiva, alternarFechamento, reiniciarManobra, resultadoManobra } from './manobra.js';
+import { configurarManobra, ativarManobra, desativarManobra, manobraAtiva, alternarFechamento, reiniciarManobra, resultadoManobra, redesenharManobra } from './manobra.js';
 import { configurarInicio, mostrarInicio, ocultarInicio } from './inicio.js';
 import { donoDaGaveta } from './gaveta.js';
 import { limparStr, fmtDataHora, fmtDataHoraCompleta } from './util.js';
@@ -256,6 +256,15 @@ function iniciar() {
     btnMinimapa.addEventListener('click', () => alternarMinimapaPref(btnMinimapa.getAttribute('aria-pressed') !== 'true'));
     btnMapaFundo.addEventListener('click', () => alternarMapaFundo(btnMapaFundo.getAttribute('aria-pressed') !== 'true'));
     window.addEventListener('beforeprint', prepararImpressao);
+
+    // Áreas em GeoJSON: os ícones mudam de tamanho com o zoom; quando o zoom para,
+    // as marcas (status, alarme, rota, manobra) são redesenhadas no tamanho novo
+    let esperaZoom = null;
+    aoTransformar(() => {
+        if (!mapa.svg || mapa.svg.getAttribute('data-topologia') !== 'geo') return;
+        clearTimeout(esperaZoom);
+        esperaZoom = setTimeout(() => { redesenharMarcas(); redesenharManobra(); }, 250);
+    });
 
     document.getElementById('btn-zoom-mais').addEventListener('click', zoomIn);
     document.getElementById('btn-zoom-menos').addEventListener('click', zoomOut);

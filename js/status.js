@@ -89,7 +89,17 @@ function desenharCamadaAlertas(svg, elementos) {
 }
 
 // --- ROTA DAS CONEXÕES (equipamento clicado) ---
+let rotaAtual = null; // equipamentos com moldura de rota (para redesenhar após o zoom)
+
+// Áreas em GeoJSON: os ícones mudam de tamanho no zoom, então as marcas são redesenhadas
+export function redesenharMarcas() {
+    if (!mapa.svg) return;
+    aplicarStatusNoMapa();
+    if (rotaAtual && mapa.svg.querySelector('#camada-rota')) marcarRotaEquipamentos(rotaAtual);
+}
+
 export function removerDestaques() {
+    rotaAtual = null;
     document.querySelectorAll('.highlight-blink, .search-highlight-target').forEach(el => {
         el.classList.remove('highlight-blink', 'search-highlight-target');
     });
@@ -111,6 +121,7 @@ export function destacarConexoesEmCadeia(el) {
 // Moldura fixa nos equipamentos da rota (os grupos <g> não mostram a cor aplicada a eles)
 function marcarRotaEquipamentos(elementos) {
     const svg = mapa.svg;
+    rotaAtual = elementos;
     if (!svg) return;
     svg.querySelectorAll('#camada-rota').forEach(c => c.remove());
     if (!elementos.length) return;

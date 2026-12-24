@@ -3,7 +3,7 @@
 // =========================================================================
 import { ESCALA_INICIAL, ESCALA_MIN, ESCALA_MAX, LIMIAR_ARRASTO_PX } from './config.js';
 import { criarRede, obterDadosElemento } from './rede.js';
-import { geojsonParaSvg, vigiarMapaFundo } from './geojson.js';
+import { geojsonParaSvg, vigiarMapaFundo, ajustarIcones } from './geojson.js';
 
 const svgWrapper = document.getElementById('svg-wrapper');
 const svgViewport = document.getElementById('svg-viewport');
@@ -42,7 +42,12 @@ export function updateTransform() {
     svgWrapper.style.transform = `translate(-50%, -50%) translate(${mapa.tx}px, ${mapa.ty}px) scale(${mapa.scale})`;
     if (!rafPendente) {
         rafPendente = true;
-        requestAnimationFrame(() => { rafPendente = false; atualizarMinimapa(); ouvintesTransformacao.forEach(cb => cb()); });
+        requestAnimationFrame(() => {
+            rafPendente = false;
+            ajustarIcones(mapa.svg, mapa.escalaInicial / mapa.scale);
+            atualizarMinimapa();
+            ouvintesTransformacao.forEach(cb => cb());
+        });
     }
 }
 

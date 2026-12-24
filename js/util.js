@@ -53,6 +53,9 @@ export function svgNovo(tag, attrs = {}) {
 
 // Caixa do elemento (minX, maxX, minY, maxY) no sistema de coordenadas da raiz do SVG
 export function caixaNaRaiz(svg, el) {
+    // Componentes das áreas em GeoJSON: mede só o ícone, sem o nome ao lado
+    const icone = el.querySelector && el.querySelector('.geo-caixa');
+    if (icone) el = icone;
     let bb;
     try { bb = el.getBBox(); } catch (e) { return null; }
     if (!bb || (!bb.width && !bb.height)) return null;
