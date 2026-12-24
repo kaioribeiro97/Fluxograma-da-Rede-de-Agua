@@ -100,11 +100,15 @@ Campos da camada de componentes (um ponto por macro, VRP, reservatório, válvul
 `js/config.js`. O código vem do campo `codigo`, e o estado das válvulas vem de `presentstatus` (0 = fechada).
 Os ícones são os SVGs da pasta `geo/Componentes/`, com o nome indicado na tabela. Para um tipo novo,
 salve o ícone na pasta e acrescente uma linha na tabela. Válvulas fechadas no cadastro já entram
-fechadas na simulação de manobra. Os ícones mantêm um tamanho estável na tela ao dar zoom.
+fechadas na simulação de manobra. Os ícones e as linhas da rede têm tamanho fixo na tela
+(`tamanhoPx` em `COMPONENTES_GEO`), e a legenda aparece no botão "Ver Legenda".
 
-O ponto não precisa estar exatamente sobre a linha: ele é encaixado no trecho mais próximo (até 10 m).
-Também não é preciso informar as ligações (`data-conexoes`): a topologia sai da geometria. Trechos que
-dividem um vértice estão ligados, e uma ponta a menos de 0,5 m de outro trecho também conta como ligada.
+**Ligações:** por padrão valem só as ligações informadas no campo `conexoes` de cada componente
+(códigos dos equipamentos a jusante, separados por vírgula), como nos SVGs. Sem esse campo, o
+componente fica sem ligações: a rota, o balanço e a manobra não o seguem. Para a área calcular as
+ligações pela geometria da rede, acrescente `conexoes: 'geometria'` no `geojson` da área. Aí o ponto é
+encaixado no trecho mais próximo (até 10 m), trechos que dividem um vértice ficam ligados, e uma ponta
+a menos de 0,5 m de outro trecho também conta como ligada.
 Na manobra, fica sem água tudo o que perde o caminho até uma fonte. Trechos em malha, alimentados
 pelos dois lados, continuam abastecidos. Um conjunto é considerado afetado quando algum trecho de
 distribuição a até 8 m dele fica sem água.

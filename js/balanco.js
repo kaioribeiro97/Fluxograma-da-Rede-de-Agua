@@ -11,6 +11,10 @@ import { chave } from './util.js';
 export function calcularBalanco(rede, macroEl) {
     const cod = codigoMacro(macroEl);
     if (!cod) return null;
+    // Área do GIS sem conexões informadas: não há como saber o setor da macro
+    const svg = macroEl.ownerSVGElement;
+    if (svg && svg.getAttribute('data-topologia') === 'geo' && svg.getAttribute('data-rede') !== 'geometria'
+        && !(rede.saidas.get(macroEl) || []).length) return null;
     const kCod = chave(cod);
     const serieEntrada = obterSerie(cod);
     const entrada = serieEntrada && serieEntrada.v ? serieEntrada.v : null;

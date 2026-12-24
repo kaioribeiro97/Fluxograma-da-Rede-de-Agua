@@ -179,7 +179,7 @@ function tipoEquip(el) {
     return obterDadosElemento(el).equip || 'Equipamento';
 }
 
-const svgGeo = () => !!(mapa.svg && mapa.svg.getAttribute('data-topologia') === 'geo');
+const svgGeo = () => !!(mapa.svg && mapa.svg.getAttribute('data-rede') === 'geometria');
 
 function renderizarGaveta() {
     if (!ativo) return;

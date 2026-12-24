@@ -44,7 +44,7 @@ export function updateTransform() {
         rafPendente = true;
         requestAnimationFrame(() => {
             rafPendente = false;
-            ajustarIcones(mapa.svg, mapa.escalaInicial / mapa.scale);
+            ajustarIcones(mapa.svg, mapa.scale, mapa.escalaInicial);
             atualizarMinimapa();
             ouvintesTransformacao.forEach(cb => cb());
         });
