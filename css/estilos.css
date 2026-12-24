@@ -735,6 +735,8 @@ body.modo-manobra .interactive-element { cursor: crosshair; }
 body:not(.area-geo) .so-geo { display: none; }
 body.sem-mapa-fundo #geo-mapa-fundo, body.sem-mapa-fundo #geo-atribuicao { display: none; }
 body:not(.sem-mapa-fundo) .geo-conjunto { fill-opacity: 0.35; }
+/* Nomes de válvulas, descargas etc. só aparecem ao aproximar */
+svg.geo-afastado .geo-rotulo-comp.secundario { display: none; }
 body:not(.sem-mapa-fundo) .geo-conjunto.manobra-conjunto { fill-opacity: 0.55; }
 .manobra-conjunto { fill: var(--cor-manobra) !important; fill-opacity: 0.45; stroke: var(--cor-manobra) !important; stroke-width: 1.5; }
 path.geo-trecho.highlight-blink { stroke-width: 6px !important; }

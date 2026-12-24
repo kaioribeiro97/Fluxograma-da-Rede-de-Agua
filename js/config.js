@@ -54,6 +54,49 @@ export const MAPA_FUNDO = {
     opacidade: 0.85,
 };
 
+// Componentes das áreas em GeoJSON: tipo e ícone de cada ponto.
+// O tipo vem dos campos do GIS ASSETGROUP/ASSETTYPE (chave "grupo/subtipo" ou só "grupo").
+// Se o ponto tiver um campo "equipamento", ele tem prioridade.
+//   icone        -> nome do arquivo em pastaIcones (sem ".svg"); sem ícone, usa um símbolo simples
+//   iconeFechado -> ícone quando o estado do GIS indica fechado (válvulas)
+//   fonte        -> a água entra na rede por aqui (captação, reservatório)
+//   emLinha:false-> não interrompe a rede quando "fechado" na manobra (ventosa, descarga, câmara…)
+//   secundario   -> o nome só aparece ao aproximar o mapa
+export const COMPONENTES_GEO = {
+    pastaIcones: 'geo/Componentes/',
+    campos: {
+        grupo: 'ASSETGROUP', subtipo: 'ASSETTYPE',
+        codigo: ['nomenclatura', 'codigo'],   // código igual ao do banco (puxa a telemetria)
+        estado: 'presentstatus',              // situação atual da válvula
+    },
+    valoresFechado: ['0', 'fechado', 'fechada'],
+    tipos: {
+        '2':     { equipamento: 'Válvula de manobra', icone: 'VMA_Aberta', iconeFechado: 'VMA_Fechada', secundario: true },
+        '3/202': { equipamento: 'Ventosa', icone: 'Ventosa', emLinha: false, secundario: true },
+        '3/203': { equipamento: 'VRP', icone: 'Valvula redutora de Pressão' },
+        '4/0':   { equipamento: 'Floculador', icone: 'Unidade de Tratamento', emLinha: false, secundario: true },
+        '4/241': { equipamento: 'ETA', icone: 'Unidade de Tratamento' },
+        '4/242': { equipamento: 'Elevatória' },
+        '4/243': { equipamento: 'Reservatório', fonte: true },
+        '4/244': { equipamento: 'Ponto de pitometria', icone: 'Camara', emLinha: false, secundario: true },
+        '4/245': { equipamento: 'Reservatório (câmara)', fonte: true, secundario: true },
+        '4/246': { equipamento: 'Conjunto motobomba', secundario: true },
+        '4/247': { equipamento: 'Filtro', icone: 'Filtro', emLinha: false, secundario: true },
+        '4/249': { equipamento: 'Unidade da ETA', icone: 'Unidade de Tratamento', emLinha: false, secundario: true },
+        '4/251': { equipamento: 'Unidade da ETA', icone: 'Unidade de Tratamento', emLinha: false, secundario: true },
+        '9':     { equipamento: 'Descarga', icone: 'Descarga', emLinha: false, secundario: true },
+        '13':    { equipamento: 'Macro', icone: 'Macromedidor' },
+        '15':    { equipamento: 'Captação', icone: 'Captação', fonte: true },
+    },
+    // Ícone pelo nome do equipamento, quando o ponto tiver o campo "equipamento"
+    iconesPorEquipamento: [
+        [/macro/i, 'Macromedidor'], [/vrp|redutora/i, 'Valvula redutora de Pressão'], [/ventosa/i, 'Ventosa'],
+        [/descarga/i, 'Descarga'], [/capta/i, 'Captação'], [/filtro/i, 'Filtro'], [/c[aâ]mara|pitom/i, 'Camara'],
+        [/eta|tratamento/i, 'Unidade de Tratamento'], [/v[aá]lvula|registro|vma/i, 'VMA_Aberta'],
+    ],
+    tamanho: 30,   // tamanho do ícone com o desenho inteiro na tela (unidades do desenho, antes da escala da área)
+};
+
 // --- Parâmetros ajustáveis ---
 export const LIMIAR_FP = 0.4;                         // Fator de Pesquisa crítico
 export const JANELA_NOTURNA = { inicio: 0, fim: 6 };  // horas, inclusivo (00:00 a 06:59)

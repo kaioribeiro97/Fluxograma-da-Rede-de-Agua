@@ -95,6 +95,13 @@ Campos da camada de componentes (um ponto por macro, VRP, reservatório, válvul
   `localizacao`, `ultima_manobra`, `pressao_montante`, `volume_total`, `observacao`…
   (`_` vira `-`: `pressao_montante` equivale a `data-pressao-montante`).
 
+**Tipos e ícones dos componentes:** se a camada vier direto do Utility Network, sem o campo
+`equipamento`, o tipo sai de `ASSETGROUP`/`ASSETTYPE` pela tabela `COMPONENTES_GEO.tipos` do
+`js/config.js`. O código vem do campo `codigo`, e o estado das válvulas vem de `presentstatus` (0 = fechada).
+Os ícones são os SVGs da pasta `geo/Componentes/`, com o nome indicado na tabela. Para um tipo novo,
+salve o ícone na pasta e acrescente uma linha na tabela. Válvulas fechadas no cadastro já entram
+fechadas na simulação de manobra. Os ícones mantêm um tamanho estável na tela ao dar zoom.
+
 O ponto não precisa estar exatamente sobre a linha: ele é encaixado no trecho mais próximo (até 10 m).
 Também não é preciso informar as ligações (`data-conexoes`): a topologia sai da geometria. Trechos que
 dividem um vértice estão ligados, e uma ponta a menos de 0,5 m de outro trecho também conta como ligada.
