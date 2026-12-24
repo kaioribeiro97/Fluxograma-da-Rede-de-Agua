@@ -94,7 +94,9 @@ export const COMPONENTES_GEO = {
         [/descarga/i, 'Descarga'], [/capta/i, 'Captação'], [/filtro/i, 'Filtro'], [/c[aâ]mara|pitom/i, 'Camara'],
         [/eta|tratamento/i, 'Unidade de Tratamento'], [/v[aá]lvula|registro|vma/i, 'VMA_Aberta'],
     ],
-    tamanho: 30,   // tamanho do ícone com o desenho inteiro na tela (unidades do desenho, antes da escala da área)
+    tamanho: 30,      // tamanho interno do desenho do ícone (não mexer)
+    tamanhoPx: 18,    // tamanho do ícone na tela, em pixels (fica igual em qualquer zoom; cresce até 40% bem aproximado)
+    zoomNomes: 4,     // nomes de válvulas, descargas etc. aparecem a partir desse zoom (4 = 4x o desenho inteiro)
 };
 
 // --- Parâmetros ajustáveis ---

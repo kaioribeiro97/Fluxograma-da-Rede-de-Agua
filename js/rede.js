@@ -234,5 +234,5 @@ export class RedeGeo extends Rede {
 
 // Escolhe o tipo de rede conforme a origem do desenho
 export function criarRede(raiz) {
-    return raiz.getAttribute && raiz.getAttribute('data-topologia') === 'geo' ? new RedeGeo(raiz) : new Rede(raiz);
+    return raiz.getAttribute && raiz.getAttribute('data-rede') === 'geometria' ? new RedeGeo(raiz) : new Rede(raiz);
 }

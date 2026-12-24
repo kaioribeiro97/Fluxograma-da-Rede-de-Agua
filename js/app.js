@@ -2,6 +2,7 @@
 // APLICAÇÃO: liga os módulos, rotas (#/area/<id>/<código>), busca, tema e impressão
 // =========================================================================
 import { AREAS } from './config.js';
+import { legendaDaArea } from './geojson.js';
 import { carregarDados, situacaoArquivo } from './dados.js';
 import { obterDadosElemento } from './rede.js';
 import {
@@ -72,6 +73,7 @@ async function abrirArea(id) {
     const svg = await carregarArea(area);
     if (!svg) return;
     document.body.classList.toggle('area-geo', !!area.geojson);
+    document.getElementById('legenda-geo').innerHTML = area.geojson ? legendaDaArea(area.id) : '';
     atualizarDatalistBusca();
     reiniciarManobra();
     aplicarStatusSeProntos();

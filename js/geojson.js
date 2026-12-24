@@ -19,7 +19,6 @@ const TOL_CONJUNTO_M = 8;        // trechos a até essa distância abastecem o c
 const BUSCA_CONJUNTO_M = 80;     // sem trecho perto: usa o mais próximo até essa distância
 const MARGEM_M = 40;
 const CELULA_M = 25;             // grade espacial para as buscas
-const LARGURA_LEGENDA = 270, ALTURA_LEGENDA = 250;
 
 // Nomes de campos aceitos (o primeiro que existir na feição é usado)
 const CAMPOS_PADRAO = {
@@ -120,9 +119,9 @@ export async function geojsonParaSvg(area) {
     const extW = (maxLon - minLon) * kx, extH = (maxLat - minLat) * ky;
     // Símbolos e textos crescem com a área, para continuarem legíveis com o desenho inteiro na tela
     const esc = Math.min(Math.max(Math.max(extW, extH) / 1300, 1), 4);
-    const esq = MARGEM_M + LARGURA_LEGENDA * esc;   // faixa à esquerda para a legenda
+    const esq = MARGEM_M;
     const P = ([lon, lat]) => [(lon - minLon) * kx + esq, (maxLat - lat) * ky + MARGEM_M];
-    const largura = extW + esq + MARGEM_M, altura = Math.max(extH + 2 * MARGEM_M, ALTURA_LEGENDA * esc + 2 * MARGEM_M);
+    const largura = extW + esq + MARGEM_M, altura = extH + 2 * MARGEM_M;
 
     // --- Nós: vértices com a mesma coordenada (arredondada a ~10 cm) são o mesmo nó
     const nos = new Map(); // chave -> id
@@ -389,18 +388,24 @@ async function buscarIcone(url) {
     }
 }
 
-// Ícones de tamanho estável na tela: chamado a cada zoom.
-//   fator = escala inicial / escala atual (1 com o desenho inteiro; menor ao aproximar)
-export function ajustarIcones(svg, fator) {
-    if (!svg || svg.getAttribute('data-topologia') !== 'geo') return;
-    const esc = parseFloat(svg.getAttribute('data-esc')) || 1;
-    // Ao aproximar, o ícone cresce bem menos que o mapa (cresce ~1,5x a cada 8x de zoom)
-    const f = Math.min(Math.max(Math.pow(fator, 0.8), 0.06), 1.6);
-    const s = num(esc * f, 4);
+// Ícones com tamanho fixo na tela (em pixels), como num mapa do GIS: chamado a cada zoom.
+//   escala        -> pixels de tela por unidade do desenho (o zoom atual)
+//   escalaInicial -> a mesma medida com o desenho inteiro na tela
+export function ajustarIcones(svg, escala, escalaInicial) {
+    if (!svg || svg.getAttribute('data-topologia') !== 'geo' || !escala) return;
+    const cfg = COMPONENTES_GEO || {};
+    const tam = cfg.tamanho || 30;
+    const aproximacao = escalaInicial ? escala / escalaInicial : 1;
+    // Bem aproximado, cresce um pouco (no máximo +40%) para facilitar o toque
+    const px = (cfg.tamanhoPx || 18) * Math.min(Math.max(Math.pow(aproximacao, 0.1), 1), 1.4);
+    const s = num(px / tam / escala, 4);
     if (svg.dataset.escIcone === s) return;
     svg.dataset.escIcone = s;
     svg.querySelectorAll('.geo-icone').forEach(g => g.setAttribute('transform', `scale(${s})`));
-    svg.classList.toggle('geo-afastado', f > 0.55);
+    // Linhas da rede também com espessura em pixels (engrossam só um pouco ao aproximar)
+    svg.style.setProperty('--u', num(Math.min(Math.max(Math.pow(aproximacao, 0.3), 1), 2.5) / escala, 5));
+    // Nomes de válvulas, descargas etc. só aparecem bem aproximado
+    svg.classList.toggle('geo-afastado', aproximacao < (cfg.zoomNomes || 4));
 }
 
 // =========================================================================
@@ -413,6 +418,8 @@ const CORES = {
 };
 
 const larguraTraco = d => !d ? 1.6 : d >= 250 ? 4.5 : d >= 150 ? 3.4 : d >= 100 ? 2.6 : 1.6;
+// Espessura na tela, em pixels (usada no site; o atributo acima vale para minimapa e cópias)
+const larguraTela = (d, adutora) => (adutora ? 3.2 : !d ? 1.2 : d >= 250 ? 2.8 : d >= 150 ? 2.2 : d >= 100 ? 1.7 : 1.2);
 const caminhoLinha = pts => 'M' + pts.map(([x, y]) => num(x) + ' ' + num(y)).join('L');
 const caminhoAneis = an => an.map(a => 'M' + a.map(([x, y]) => num(x) + ' ' + num(y)).join('L') + 'Z').join('');
 
@@ -460,28 +467,26 @@ function itensLegenda(comps, icones) {
     const add = (chave, item) => { if (!vistos.has(chave)) { vistos.add(chave); itens.push(item); } };
     comps.forEach(c => {
         const t = c.tipo;
-        if (t.icone && icones.has(t.icone)) add('i:' + t.icone + t.equipamento, ['icone', icones.get(t.icone).id, 0, t.equipamento + (t.iconeFechado ? ' (aberta)' : '')]);
+        if (t.icone && icones.has(t.icone)) add('i:' + t.icone + t.equipamento, ['icone', t.icone, 0, t.equipamento + (t.iconeFechado ? ' (aberta)' : '')]);
         else add('s:' + t.equipamento, ['simbolo', tipoSimbolo(t.equipamento), 0, t.equipamento]);
-        if (t.fechado && icones.has(t.iconeFechado)) add('f:' + t.iconeFechado, ['icone', icones.get(t.iconeFechado).id, 0, t.equipamento + ' (fechada)']);
+        if (t.fechado && icones.has(t.iconeFechado)) add('f:' + t.iconeFechado, ['icone', t.iconeFechado, 0, t.equipamento + ' (fechada)']);
     });
     return itens;
 }
-const alturaLegenda = itens => 30 + itens.length * 30;
+// Legenda de cada área GeoJSON, mostrada no painel "Ver Legenda" da página
+const legendas = new Map(); // area.id -> HTML
+export const legendaDaArea = id => legendas.get(id) || '';
 
-function legenda(x, y, esc, itens) {
-    const alt = alturaLegenda(itens);
-    let s = `<g id="geo-legenda" transform="translate(${num(x)} ${num(y)}) scale(${num(esc, 2)})" pointer-events="none" font-family="Inter, Arial, sans-serif">
-<rect width="250" height="${alt}" rx="8" fill="#ffffff" fill-opacity="0.92" stroke="#c5ced8"/>
-<text x="14" y="24" font-size="15" font-weight="700" fill="#1f2933">Legenda (GeoJSON)</text>`;
-    itens.forEach(([tipo, cor, w, txt], i) => {
-        const cy = 50 + i * 30;
-        if (tipo === 'linha') s += `<line x1="16" y1="${cy}" x2="48" y2="${cy}" stroke="${cor}" stroke-width="${w}" stroke-linecap="round"/>`;
-        else if (tipo === 'area') s += `<rect x="18" y="${cy - 9}" width="28" height="18" fill="${CORES.conjunto}" stroke="${CORES.conjuntoBorda}"/>`;
-        else if (tipo === 'icone') s += `<use href="#${cor}" x="20" y="${cy - 12}" width="24" height="24"/>`;
-        else s += `<g transform="translate(32 ${cy}) scale(0.8)">${simbolo(cor)}</g>`;
-        s += `<text x="60" y="${cy + 5}" font-size="13" fill="#1f2933">${att(txt)}</text>`;
-    });
-    return s + '</g>';
+function legendaHtml(itens) {
+    const pasta = (COMPONENTES_GEO && COMPONENTES_GEO.pastaIcones) || '';
+    const amostra = ([tipo, cor, w]) => {
+        if (tipo === 'linha') return `<svg viewBox="0 0 34 20" width="34" height="20"><line x1="2" y1="10" x2="32" y2="10" stroke="${cor}" stroke-width="${w}" stroke-linecap="round"/></svg>`;
+        if (tipo === 'area') return `<svg viewBox="0 0 34 20" width="34" height="20"><rect x="3" y="2" width="28" height="16" fill="${CORES.conjunto}" stroke="${CORES.conjuntoBorda}"/></svg>`;
+        if (tipo === 'icone') return `<img src="${att(encodeURI(pasta + cor + '.svg'))}" alt="" width="22" height="22">`;
+        return `<svg viewBox="-16 -16 32 32" width="22" height="22">${simbolo(cor)}</svg>`;
+    };
+    return `<h3 class="legenda-geo-titulo">Legenda</h3><ul class="legenda-geo">${itens.map(it =>
+        `<li><span class="amostra">${amostra(it)}</span><span>${att(it[3])}</span></li>`).join('')}</ul>`;
 }
 
 // Propriedades do GIS viram data-* (minúsculas, sem acento, "_" vira "-":
@@ -498,11 +503,13 @@ function atributosDados(props) {
 }
 
 function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, fundo, icones }) {
-    const itensLeg = itensLegenda(comps, icones);
-    altura = Math.max(altura, alturaLegenda(itensLeg) * esc + 2 * MARGEM_M);
+    legendas.set(area.id, legendaHtml(itensLegenda(comps, icones)));
     const W = num(largura, 0), H = num(altura, 0);
+    // Conexões pela geometria só quando a área pede (conexoes: 'geometria');
+    // senão valem as conexões informadas no campo "conexoes" de cada componente
+    const pelaGeometria = area.geojson.conexoes === 'geometria';
     const out = [];
-    out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" data-topologia="geo" data-area="${att(area.id)}" data-esc="${num(esc, 3)}">`);
+    out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" data-topologia="geo"${pelaGeometria ? ' data-rede="geometria"' : ''} data-area="${att(area.id)}" data-esc="${num(esc, 3)}">`);
     if (icones.size) {
         out.push('<defs>');
         icones.forEach(ic => out.push(`<symbol id="${ic.id}" viewBox="${att(ic.viewBox)}">${ic.conteudo}</symbol>`));
@@ -537,7 +544,7 @@ function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, 
         const p = t.props;
         const desc = [`Trecho ${t.id.slice(1)}`, t.diametro ? `DN ${t.diametro}` : '', campo(p, campos.material) || '',
             adutora ? `Adutora${campo(p, campos.unidade) ? ' ' + campo(p, campos.unidade) : ''}` : 'Distribuição'].filter(Boolean).join(' · ');
-        out.push(`<path class="geo-trecho ${adutora ? 'geo-adutora' : 'geo-distribuicao'}" d="${caminhoLinha(t.pts)}" stroke="${adutora ? CORES.adutora : CORES.distribuicao}" stroke-width="${larguraTraco(t.diametro) + (adutora ? 1 : 0)}" data-trecho="${att(t.id)}" data-nos="${t.nos.join(' ')}"${t.diametro ? ` data-diametro="${t.diametro} mm"` : ''}><title>${att(desc)}</title></path>`);
+        out.push(`<path class="geo-trecho ${adutora ? 'geo-adutora' : 'geo-distribuicao'}" d="${caminhoLinha(t.pts)}" stroke="${adutora ? CORES.adutora : CORES.distribuicao}" stroke-width="${larguraTraco(t.diametro) + (adutora ? 1 : 0)}" style="--l:${larguraTela(t.diametro, adutora)}" data-trecho="${att(t.id)}" data-nos="${t.nos.join(' ')}"${t.diametro ? ` data-diametro="${t.diametro} mm"` : ''}><title>${att(desc)}</title></path>`);
     });
     out.push('</g>');
 
@@ -552,6 +559,9 @@ function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, 
         if (t.codigo) { dados.nomenclatura = t.codigo; dados.nome = `${t.equipamento} ${t.codigo}`; }
         else if (!dados.nome) dados.nome = t.equipamento;
         if (t.estado) dados.estado = t.estado;
+        // Nomes do Utility Network que o painel mostra com outro nome
+        if (dados.diametro === undefined && Number(c.props.diameter) > 0) dados.diametro = `${c.props.diameter} mm`;
+        if (dados.observacao === undefined && c.props.notes) dados.observacao = c.props.notes;
         const extras = [c.no ? ` data-no="${c.no}"` : '', c.trecho ? ` data-trecho-ref="${att(c.trecho)}"` : '',
             t.fonte ? ' data-fonte="sim"' : '', t.emLinha ? '' : ' data-em-linha="nao"', t.fechado ? ' data-fechado-normal="sim"' : ''].join('');
         out.push(`<g class="interactive-element" transform="translate(${num(c.x)} ${num(c.y)})" ${atributosDados(dados)}${extras}>`);
@@ -559,12 +569,11 @@ function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, 
         const ic = t.iconeAtual && icones.get(t.iconeAtual);
         out.push(`<circle class="geo-caixa" r="${tam / 2 + 2}" fill="#ffffff" fill-opacity="0.01"/>`);
         out.push(ic ? `<use href="#${ic.id}" x="${-tam / 2}" y="${-tam / 2}" width="${tam}" height="${tam}"/>` : simbolo(tipoSimbolo(t.equipamento)));
-        if (t.codigo) out.push(`<text class="geo-rotulo-comp${t.secundario ? ' secundario' : ''}" x="${tam / 2 + 3}" y="${-tam / 2 + 2}" font-size="12" font-weight="600" fill="#1f2933" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">${att(t.codigo)}</text>`);
+        if (t.codigo) out.push(`<text class="geo-rotulo-comp${t.secundario ? ' secundario' : ''}" x="${tam / 2 + 3}" y="${-tam / 2 + 2}" font-size="17" font-weight="600" fill="#1f2933" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${att(t.codigo)}</text>`);
         out.push('</g></g>');
     });
     out.push('</g>');
 
-    out.push(legenda(MARGEM_M / 2, MARGEM_M, esc, itensLeg));
     if (fundo.length && servidoresFundo()[0].atribuicao) {
         out.push(`<text id="geo-atribuicao" x="${num(largura - 10)}" y="${num(altura - 10)}" text-anchor="end" font-size="${num(10 * esc)}" font-family="Inter, Arial, sans-serif" fill="#3e4c59" stroke="#ffffff" stroke-width="${num(3 * esc)}" paint-order="stroke" pointer-events="none">${att(servidoresFundo()[0].atribuicao)}</text>`);
     }

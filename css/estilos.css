@@ -737,6 +737,17 @@ body.sem-mapa-fundo #geo-mapa-fundo, body.sem-mapa-fundo #geo-atribuicao { displ
 body:not(.sem-mapa-fundo) .geo-conjunto { fill-opacity: 0.35; }
 /* Nomes de válvulas, descargas etc. só aparecem ao aproximar */
 svg.geo-afastado .geo-rotulo-comp.secundario { display: none; }
+svg[data-topologia="geo"] .geo-trecho { stroke-width: calc(var(--l, 1.5) * var(--u, 1)); }
+/* Legenda das áreas em GeoJSON (no painel "Ver Legenda") */
+#legenda-geo { display: none; }
+body.area-geo #legenda-geo { display: block; }
+body.area-geo .img-legenda { display: none; }
+body.area-geo #legenda-popover { width: auto; min-width: 240px; max-width: min(90vw, 520px); }
+.legenda-geo-titulo { margin: 0 0 8px; font-size: 0.95rem; }
+.legenda-geo { list-style: none; margin: 0; padding: 0; columns: 2 200px; column-gap: 18px; font-size: 0.82rem; }
+.legenda-geo li { display: flex; align-items: center; gap: 8px; padding: 3px 0; break-inside: avoid; }
+.legenda-geo .amostra { flex: 0 0 34px; display: flex; justify-content: center; }
+[data-tema="escuro"] .legenda-geo .amostra { filter: invert(0.9) hue-rotate(180deg); }
 body:not(.sem-mapa-fundo) .geo-conjunto.manobra-conjunto { fill-opacity: 0.55; }
 .manobra-conjunto { fill: var(--cor-manobra) !important; fill-opacity: 0.45; stroke: var(--cor-manobra) !important; stroke-width: 1.5; }
 path.geo-trecho.highlight-blink { stroke-width: 6px !important; }
