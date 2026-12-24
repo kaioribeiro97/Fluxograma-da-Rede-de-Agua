@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="4.9388885mm"
+   height="4.9388885mm"
+   viewBox="0 0 4.9388885 4.9388885"
+   version="1.1"
+   id="svg17285"
+   inkscape:version="1.1 (c68e22c387, 2021-05-23)"
+   sodipodi:docname="Unidade de Tratamento.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview17287"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:document-units="mm"
+     showgrid="false"
+     inkscape:zoom="5.8725028"
+     inkscape:cx="-20.945073"
+     inkscape:cy="-16.091946"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs17282">
+    <clipPath
+       id="cp_26">
+      <path
+         d="M 384.76619,313.52303 V 300.5149 h -13.21964 v 13.00813 z"
+         id="path753" />
+    </clipPath>
+    <clipPath
+       id="clipPath17257">
+      <path
+         d="M 384.76619,313.52303 V 300.5149 h -13.21964 v 13.00813 z"
+         id="path17255" />
+    </clipPath>
+    <clipPath
+       id="clipPath17261">
+      <path
+         d="M 384.76619,313.52303 V 300.5149 h -13.21964 v 13.00813 z"
+         id="path17259" />
+    </clipPath>
+  </defs>
+  <g
+     inkscape:label="Camada 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-82.593664,-47.270848)">
+    <g
+       id="g14474"
+       transform="matrix(0.35277777,0,0,0.35277777,-8.6815055,-26.484295)">
+      <g
+         transform="matrix(0.99999997,0,0,-0.99999997,265.73277,216.0697)"
+         id="g747">
+        <path
+           d="M 0,7 C 3.8659932,7 7,3.8659932 7,0 7,-3.8659932 3.8659932,-7 0,-7 c -3.8659932,0 -7,3.1340068 -7,7 0,3.8659932 3.1340068,7 7,7 z"
+           stroke="none"
+           fill="#0015ff"
+           fill-rule="evenodd"
+           fill-opacity="0.34902"
+           id="path745" />
+      </g>
+      <g
+         transform="matrix(0.99999997,0,0,-0.99999997,265.73277,216.0697)"
+         id="g751">
+        <path
+           d="M 0,5.5 C 3.0375661,5.5 5.5,3.0375661 5.5,0 5.5,-3.0375661 3.0375661,-5.5 0,-5.5 c -3.0375661,0 -5.5,2.4624339 -5.5,5.5 0,3.0375661 2.4624339,5.5 5.5,5.5 z"
+           stroke="none"
+           fill="#000000"
+           fill-rule="evenodd"
+           fill-opacity="1"
+           id="path749" />
+      </g>
+      <g
+         id="g14376"
+         transform="translate(-17.963827,-13.639298)">
+        <g
+           clip-path="url(#cp_26)"
+           id="g766"
+           transform="scale(0.75)">
+          <g
+             transform="matrix(1.0575716,0,0,-1.0575716,371.54655,313.52303)"
+             id="g764">
+            <path
+               d="M 5.4,6.4 6.8,7.6 H 9.9 V 8 L 6.4,10.7 2.8,8 V 6.4 Z"
+               stroke="none"
+               fill="#8080ff"
+               fill-rule="evenodd"
+               fill-opacity="1"
+               id="path762" />
+          </g>
+        </g>
+        <g
+           clip-path="url(#cp_26)"
+           id="g772"
+           transform="scale(0.75)">
+          <g
+             transform="matrix(1.0575716,0,0,-1.0575716,371.54655,313.52303)"
+             id="g770">
+            <path
+               d="M 6.8,3.6 5.4,5 H 2.8 V 3 h 7.1 v 0.6 z"
+               stroke="none"
+               fill="#8080ff"
+               fill-rule="evenodd"
+               fill-opacity="1"
+               id="path768" />
+          </g>
+        </g>
+        <g
+           clip-path="url(#cp_26)"
+           id="g778"
+           transform="scale(0.75)">
+          <g
+             transform="matrix(1.0575716,0,0,-1.0575716,371.54655,313.52303)"
+             id="g776">
+            <path
+               d="M 7.3,5 H 9.9 V 6.2 H 7.3 L 6.7,5.7 Z"
+               stroke="none"
+               fill="#8080ff"
+               fill-rule="evenodd"
+               fill-opacity="1"
+               id="path774" />
+          </g>
+        </g>
+      </g>
+      <g
+         transform="matrix(0.99999997,0,0,-0.99999997,265.73277,216.0697)"
+         id="g782">
+        <path
+           d="M 0,5.5 C 3.0375661,5.5 5.5,3.0375661 5.5,0 5.5,-3.0375661 3.0375661,-5.5 0,-5.5 c -3.0375661,0 -5.5,2.4624339 -5.5,5.5 0,3.0375661 2.4624339,5.5 5.5,5.5 z"
+           stroke="#00ccff"
+           fill="none"
+           stroke-opacity="1"
+           stroke-width="1.1"
+           stroke-linecap="round"
+           stroke-linejoin="bevel"
+           stroke-miterlimit="10"
+           id="path780" />
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="4.9388885mm"
+   height="4.9388885mm"
+   viewBox="0 0 4.9388885 4.9388885"
+   version="1.1"
+   id="svg15950"
+   inkscape:version="1.1 (c68e22c387, 2021-05-23)"
+   sodipodi:docname="Valvula redutora de Pressão.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview15952"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:document-units="mm"
+     showgrid="false"
+     inkscape:zoom="0.73406285"
+     inkscape:cx="-186.63252"
+     inkscape:cy="61.983793"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs15947">
+    <clipPath
+       id="cp_48">
+      <path
+         d="M 271.63063,390.9645 V 377.95637 H 258.41098 V 390.9645 Z"
+         id="path1411" />
+    </clipPath>
+  </defs>
+  <g
+     inkscape:label="Camada 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-154.3206,-132.33395)">
+    <g
+       id="g14565"
+       transform="matrix(0.35277777,0,0,0.35277777,82.847207,38.793146)">
+      <g
+         transform="matrix(0.99999997,0,0,-0.99999997,209.60176,272.15505)"
+         id="g1405">
+        <path
+           d="M 0,7 C 3.8659932,7 7,3.8659932 7,0 7,-3.8659932 3.8659932,-7 0,-7 c -3.8659932,0 -7,3.1340068 -7,7 0,3.8659932 3.1340068,7 7,7 z"
+           stroke="none"
+           fill="#0015ff"
+           fill-rule="evenodd"
+           fill-opacity="0.34902"
+           id="path1403" />
+      </g>
+      <g
+         transform="matrix(0.99999997,0,0,-0.99999997,209.60176,272.15505)"
+         id="g1409">
+        <path
+           d="M 0,5.5 C 3.0375661,5.5 5.5,3.0375661 5.5,0 5.5,-3.0375661 3.0375661,-5.5 0,-5.5 c -3.0375661,0 -5.5,2.4624339 -5.5,5.5 0,3.0375661 2.4624339,5.5 5.5,5.5 z"
+           stroke="none"
+           fill="#000000"
+           fill-rule="evenodd"
+           fill-opacity="1"
+           id="path1407" />
+      </g>
+      <g
+         clip-path="url(#cp_48)"
+         id="g1424"
+         transform="matrix(0.75,0,0,0.75,10.75684,-15.912663)">
+        <g
+           transform="matrix(1.0575716,0,0,-1.0575716,258.41098,390.9645)"
+           id="g1422">
+          <path
+             d="M 11,4.5 H 9.1 V 2.9 H 3.5 V 4.5 H 1.7 v 2.2 h 1.8 v 1.5 h 1.7 v 1 H 4.1 v 0.9 H 8.5 V 9.2 H 7.4 v -1 H 9.2 V 6.7 H 11 Z M 7.2,5.7 V 7.5 H 5.4 V 5.7 H 4.1 L 6.3,3.5 8.5,5.7 Z"
+             stroke="none"
+             fill="#ffff66"
+             fill-rule="evenodd"
+             fill-opacity="1"
+             id="path1420" />
+        </g>
+      </g>
+      <g
+         transform="matrix(0.99999997,0,0,-0.99999997,209.60176,272.15505)"
+         id="g1428">
+        <path
+           d="M 0,5.5 C 3.0375661,5.5 5.5,3.0375661 5.5,0 5.5,-3.0375661 3.0375661,-5.5 0,-5.5 c -3.0375661,0 -5.5,2.4624339 -5.5,5.5 0,3.0375661 2.4624339,5.5 5.5,5.5 z"
+           stroke="#00ccff"
+           fill="none"
+           stroke-opacity="1"
+           stroke-width="1.1"
+           stroke-linecap="round"
+           stroke-linejoin="bevel"
+           stroke-miterlimit="10"
+           id="path1426" />
+      </g>
+    </g>
+  </g>
+</svg>

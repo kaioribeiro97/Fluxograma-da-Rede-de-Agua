@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="4.9388885mm"
+   height="4.9388885mm"
+   viewBox="0 0 4.9388885 4.9388885"
+   version="1.1"
+   id="svg16125"
+   inkscape:version="1.1 (c68e22c387, 2021-05-23)"
+   sodipodi:docname="Descarga.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview16127"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:document-units="mm"
+     showgrid="false"
+     inkscape:zoom="0.73406285"
+     inkscape:cx="-70.838621"
+     inkscape:cy="-3.4057029"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs16122">
+    <clipPath
+       id="cp_10">
+      <path
+         d="m 592.59656,208.49295 v -13.00813 h -13.21965 v 13.00813 z"
+         id="path253" />
+    </clipPath>
+  </defs>
+  <g
+     inkscape:label="Camada 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-123.68347,-149.63492)">
+    <g
+       id="g6844"
+       transform="matrix(0.35277777,0,0,0.35277777,-58.74627,66.402559)">
+      <g
+         transform="matrix(0.99999997,0,0,-0.99999997,524.12368,242.93427)"
+         id="g247">
+        <path
+           d="M 0,7 C 3.8659932,7 7,3.8659932 7,0 7,-3.8659932 3.8659932,-7 0,-7 c -3.8659932,0 -7,3.1340068 -7,7 0,3.8659932 3.1340068,7 7,7 z"
+           stroke="none"
+           fill="#0015ff"
+           fill-rule="evenodd"
+           fill-opacity="0.34902"
+           id="path245" />
+      </g>
+      <g
+         transform="matrix(0.99999997,0,0,-0.99999997,524.12368,242.93427)"
+         id="g251">
+        <path
+           d="M 0,5.5 C 3.0375661,5.5 5.5,3.0375661 5.5,0 5.5,-3.0375661 3.0375661,-5.5 0,-5.5 c -3.0375661,0 -5.5,2.4624339 -5.5,5.5 0,3.0375661 2.4624339,5.5 5.5,5.5 z"
+           stroke="none"
+           fill="#000000"
+           fill-rule="evenodd"
+           fill-opacity="1"
+           id="path249" />
+      </g>
+      <g
+         clip-path="url(#cp_10)"
+         id="g266"
+         transform="matrix(0.75,0,0,0.75,84.633631,90.92704)">
+        <g
+           transform="matrix(1.0575716,0,0,-1.0575716,579.37691,208.49295)"
+           id="g264">
+          <path
+             d="m 10.5,8.8 v -3 H 7.4 V 6.9 H 6.7 V 2.2 H 5.8 V 6.9 H 5.1 V 5.7 H 2 v 3 h 3.1 v -1 h 0.7 0.8 0.8 v 1 h 3.1 z M 4.4,8 H 2.8 V 6.5 H 4.3 V 8 Z M 9.7,8 H 8.2 V 6.5 h 1.5 z"
+             stroke="none"
+             fill="#ffff66"
+             fill-rule="evenodd"
+             fill-opacity="1"
+             id="path262" />
+        </g>
+      </g>
+      <g
+         transform="matrix(0.99999997,0,0,-0.99999997,524.12368,242.93427)"
+         id="g270">
+        <path
+           d="M 0,5.5 C 3.0375661,5.5 5.5,3.0375661 5.5,0 5.5,-3.0375661 3.0375661,-5.5 0,-5.5 c -3.0375661,0 -5.5,2.4624339 -5.5,5.5 0,3.0375661 2.4624339,5.5 5.5,5.5 z"
+           stroke="#00ccff"
+           fill="none"
+           stroke-opacity="1"
+           stroke-width="1.1"
+           stroke-linecap="round"
+           stroke-linejoin="bevel"
+           stroke-miterlimit="10"
+           id="path268" />
+      </g>
+    </g>
+  </g>
+</svg>
