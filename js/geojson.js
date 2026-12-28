@@ -29,9 +29,13 @@ const CAMPOS_PADRAO = {
     idTrecho: ['OBJECTID', 'objectid', 'id', 'fid'],
     conjunto: ['Conjunto', 'conjunto', 'nome', 'NOME'],
     imoveis: ['imoveis', 'COUNT_cod_cter_t'],
+    setor: ['Setorização', 'Setorizacao', 'setorizacao', 'setor', 'SETOR'],      // conjuntos
+    conexoes: ['Conexões', 'Conexoes', 'conexoes', 'CONEXOES'],                   // componentes
+    idComponente: ['OBJECTID', 'objectid', 'id', 'fid'],                          // componentes
 };
 
 const att = v => escaparHtml(String(v ?? ''));
+const txt = v => String(v ?? '').trim();
 const num = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toString();
 
 function campo(props, nomes) {
@@ -225,6 +229,7 @@ export async function geojsonParaSvg(area) {
         return {
             id: 'C' + (campo(p, campos.idTrecho) ?? idx), props: p, aneis: an, nome,
             imoveis: campo(p, campos.imoveis), trechos: lista.map(t => t.id),
+            setor: campo(p, campos.setor),
             cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, largura: x1 - x0,
         };
     });
@@ -549,7 +554,7 @@ function legendaHtml(itens) {
 
 // Propriedades do GIS viram data-* (minúsculas, sem acento, "_" vira "-":
 // pressao_montante -> data-pressao-montante, lido no painel como pressaoMontante)
-const RESERVADOS = new Set(['no', 'nos', 'trecho-ref', 'trechos', 'fonte', 'topologia']);
+const RESERVADOS = new Set(['no', 'nos', 'trecho-ref', 'trechos', 'fonte', 'topologia', 'conexoes', 'chave']);
 function atributosDados(props) {
     const usados = new Set();
     return Object.entries(props).filter(([, v]) => v !== null && v !== undefined && v !== '' && typeof v !== 'object').map(([k, v]) => {
@@ -586,7 +591,7 @@ function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, 
     // Conjuntos (caixas de área: data-id + data-localidade)
     out.push('<g id="geo-conjuntos">');
     conjs.forEach(c => {
-        out.push(`<path class="geo-conjunto" d="${caminhoAneis(c.aneis)}" fill="${CORES.conjunto}" stroke="${CORES.conjuntoBorda}" stroke-width="0.8" fill-rule="evenodd" data-id="${att(c.id)}" data-localidade="${att(c.nome)}" data-trechos="${att(c.trechos.join(' '))}"${c.imoveis !== null ? ` data-imoveis="${att(c.imoveis)}"` : ''}><title>${att(c.nome)}${c.imoveis !== null ? ` · ${att(c.imoveis)} imóveis` : ''}</title></path>`);
+        out.push(`<path class="geo-conjunto" d="${caminhoAneis(c.aneis)}" fill="${CORES.conjunto}" stroke="${CORES.conjuntoBorda}" stroke-width="0.8" fill-rule="evenodd" data-id="${att(c.id)}" data-localidade="${att(c.nome)}" data-trechos="${att(c.trechos.join(' '))}"${txt(c.setor) ? ` data-chave="setor-${att(txt(c.setor))}" data-setorizacao="${att(txt(c.setor))}"` : ''}${c.imoveis !== null ? ` data-imoveis="${att(c.imoveis)}"` : ''}><title>${att(c.nome)}${c.imoveis !== null ? ` · ${att(c.imoveis)} imóveis` : ''}</title></path>`);
     });
     out.push('</g>');
     out.push(`<g id="geo-rotulos" pointer-events="none" font-family="Inter, Arial, sans-serif" fill="${CORES.rotulo}" text-anchor="middle">`);
@@ -609,6 +614,26 @@ function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, 
     out.push('</g>');
 
     // Componentes (equipamentos interativos)
+    // Ligações informadas no GIS (campo "Conexões" dos componentes). Cada item pode ser:
+    //   o código de um componente (VMA-1396977), a Setorização dos conjuntos (1)
+    //   ou o OBJECTID de um componente (94). Nessa ordem de prioridade.
+    const codigos = new Set(comps.map(c => txt(c.tipo.codigo)).filter(Boolean));
+    const setores = new Set(conjs.map(c => txt(c.setor)).filter(Boolean));
+    const objIds = new Set(comps.map(c => txt(campo(c.props, campos.idComponente))).filter(Boolean));
+    const resolverConexao = tk => {
+        const t = txt(tk);
+        if (!t) return null;
+        if (codigos.has(t)) return t;
+        // Prefixos opcionais para tirar a dúvida quando o número existe nos dois: "S1" / "ID94"
+        const comSetor = t.match(/^(?:setor(?:iza[cç][aã]o)?|s)\s*[:\-]?\s*(\S+)$/i);
+        if (comSetor && setores.has(comSetor[1])) return 'setor-' + comSetor[1];
+        const comId = t.match(/^(?:id|obj(?:ectid)?)\s*[:\-]?\s*(\S+)$/i);
+        if (comId && objIds.has(comId[1])) return 'obj-' + comId[1];
+        if (setores.has(t)) return 'setor-' + t;
+        if (objIds.has(t)) return 'obj-' + t;
+        return t;
+    };
+
     out.push('<g id="geo-componentes" font-family="Inter, Arial, sans-serif">');
     const tam = (COMPONENTES_GEO && COMPONENTES_GEO.tamanho) || 30;
     // Os mais importantes por cima (válvulas e descargas embaixo)
@@ -623,7 +648,11 @@ function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, 
         // Nomes do Utility Network que o painel mostra com outro nome
         if (dados.diametro === undefined && Number(c.props.diameter) > 0) dados.diametro = `${c.props.diameter} mm`;
         if (dados.observacao === undefined && c.props.notes) dados.observacao = c.props.notes;
-        const extras = [c.no ? ` data-no="${c.no}"` : '', c.trecho ? ` data-trecho-ref="${att(c.trecho)}"` : '',
+        const conexoesGis = campo(c.props, campos.conexoes);
+        (campos.conexoes || []).forEach(k => delete dados[k]);
+        const ligacoes = conexoesGis === null ? [] : String(conexoesGis).split(/[,;]/).map(resolverConexao).filter(Boolean);
+        const objId = txt(campo(c.props, campos.idComponente));
+        const extras = [objId ? ` data-chave="obj-${att(objId)}"` : '', ligacoes.length ? ` data-conexoes="${att(ligacoes.join(', '))}"` : '',c.no ? ` data-no="${c.no}"` : '', c.trecho ? ` data-trecho-ref="${att(c.trecho)}"` : '',
             t.fonte ? ' data-fonte="sim"' : '', t.emLinha ? '' : ' data-em-linha="nao"', t.fechado ? ' data-fechado-normal="sim"' : ''].join('');
         out.push(`<g class="interactive-element" transform="translate(${num(c.x)} ${num(c.y)})" ${atributosDados(dados)}${extras}>`);
         out.push(`<g class="geo-icone" transform="scale(${num(esc, 3)})">`);

@@ -5,7 +5,7 @@
 // =========================================================================
 import { chave, limparStr } from './util.js';
 
-const ATRIBUTOS_CHAVE = ['data-id', 'data-nomenclatura', 'data-nomeclatura', 'data-nomenclatura-vrp',
+const ATRIBUTOS_CHAVE = ['data-id', 'data-chave', 'data-nomenclatura', 'data-nomeclatura', 'data-nomenclatura-vrp',
     'data-nomeclatura-vrp', 'data-nomenclatura-macro', 'data-nomeclatura-macro'];
 const SELETOR_CHAVE = ATRIBUTOS_CHAVE.map(a => `[${a}]`).join(',');
 
