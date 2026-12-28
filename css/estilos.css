@@ -115,6 +115,16 @@ html, body {
     box-shadow: 0 0 0 2px rgba(0, 86, 179, 0.15);
 }
 
+/* --- Escala do mapa (só nas áreas do GIS) --- */
+#escala-mapa { display: none; align-items: flex-end; gap: 8px; pointer-events: none;
+    background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 6px;
+    padding: 4px 8px 5px; box-shadow: var(--box-shadow); font-size: 0.75rem; color: var(--text-color); }
+body.area-geo:not(.na-inicio) #escala-mapa { display: flex; }
+.escala-barra { position: relative; height: 8px; border: 2px solid var(--text-color); border-top: none;
+    min-width: 20px; margin-top: 14px; transition: width 0.15s; }
+.escala-texto { position: absolute; left: 0; bottom: 9px; white-space: nowrap; font-weight: 600; }
+.escala-razao { color: var(--text-muted); white-space: nowrap; }
+
 /* --- Controles de Zoom --- */
 #zoom-controls {
     position: absolute;
@@ -733,7 +743,7 @@ body.modo-manobra .interactive-element { cursor: crosshair; }
 /* Áreas em GeoJSON: o próprio conjunto é pintado */
 /* Mapa de fundo das áreas em GeoJSON */
 body:not(.area-geo) .so-geo { display: none; }
-body.sem-mapa-fundo #geo-mapa-fundo, body.sem-mapa-fundo #geo-atribuicao { display: none; }
+body.sem-mapa-fundo #geo-mapa-fundo, body.sem-mapa-fundo #geo-mapa-detalhe, body.sem-mapa-fundo #geo-atribuicao { display: none; }
 body:not(.sem-mapa-fundo) .geo-conjunto { fill-opacity: 0.35; }
 /* Nomes de válvulas, descargas etc. só aparecem ao aproximar */
 svg.geo-afastado .geo-rotulo-comp.secundario { display: none; }

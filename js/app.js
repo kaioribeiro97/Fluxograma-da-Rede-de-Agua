@@ -2,12 +2,12 @@
 // APLICAÇÃO: liga os módulos, rotas (#/area/<id>/<código>), busca, tema e impressão
 // =========================================================================
 import { AREAS } from './config.js';
-import { legendaDaArea } from './geojson.js';
+import { legendaDaArea, detalharMapaFundo } from './geojson.js';
 import { carregarDados, situacaoArquivo } from './dados.js';
 import { obterDadosElemento } from './rede.js';
 import {
     mapa, iniciarInteracoes, carregarArea, centralizarElemento, zoomIn, zoomOut, resetZoom,
-    alternarMinimapa, atualizarMinimapa, aoTransformar,
+    alternarMinimapa, atualizarMinimapa, aoTransformar, areaVisivel, pixelsPorMetro,
 } from './mapa.js';
 import { iniciarPainel, abrirPainel, closePanel, redesenharGraficos, elementoNoPainel, atualizarDadosDoPainel } from './painel.js';
 import { aplicarStatusNoMapa, redesenharMarcas, destacarConexoesEmCadeia, removerDestaques, mostrarTooltip, ocultarTooltip } from './status.js';
@@ -208,6 +208,7 @@ function alternarMapaFundo(mostrar) {
     btnMapaFundo.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
     document.body.classList.toggle('sem-mapa-fundo', !mostrar);
     try { localStorage.setItem('mapaFundo', mostrar ? '1' : '0'); } catch (e) { /* ignora */ }
+    if (mostrar && mapa.svg) detalharMapaFundo(mapa.svg, pixelsPorMetro(), areaVisivel());
 }
 
 function alternarMinimapaPref(mostrar) {
@@ -265,7 +266,10 @@ function iniciar() {
     aoTransformar(() => {
         if (!mapa.svg || mapa.svg.getAttribute('data-topologia') !== 'geo') return;
         clearTimeout(esperaZoom);
-        esperaZoom = setTimeout(() => { redesenharMarcas(); redesenharManobra(); }, 250);
+        esperaZoom = setTimeout(() => {
+            redesenharMarcas(); redesenharManobra();
+            if (!document.body.classList.contains('sem-mapa-fundo')) detalharMapaFundo(mapa.svg, pixelsPorMetro(), areaVisivel());
+        }, 250);
     });
 
     document.getElementById('btn-zoom-mais').addEventListener('click', zoomIn);

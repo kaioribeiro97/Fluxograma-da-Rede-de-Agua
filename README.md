@@ -129,6 +129,12 @@ Para incluir a área, acrescente em `AREAS` (`js/config.js`):
 Se os nomes das colunas forem outros, informe-os em `campos` (`diametro`, `material`, `sistema`,
 `unidade`, `conjunto`, `imoveis`).
 
+**Zoom e escala:** a roda do mouse, os botões + e −, o duplo clique (Shift + duplo clique afasta) e as
+teclas `+`, `−` e `0` fazem zoom suave. Nos fluxogramas em SVG o zoom vai até 40x o desenho inteiro;
+nas áreas do GIS, até 1 m = 40 px na tela. Ao aproximar, o mapa de fundo carrega blocos mais
+detalhados só da parte visível. As áreas do GIS mostram a barra de escala (em metros) e a escala numérica.
+Os ajustes ficam em `ZOOM`, no `js/config.js`.
+
 **Mapa de fundo:** as áreas em GeoJSON mostram um mapa de ruas por baixo da rede (Esri World Street Map; se ele falhar,
 o site passa sozinho para o OpenStreetMap). O botão 🗺️ da barra liga e desliga o mapa. Os servidores, o nível de zoom e a opacidade
 ficam em `MAPA_FUNDO`, no `js/config.js`. O minimapa não mostra o mapa de fundo, porque o navegador
