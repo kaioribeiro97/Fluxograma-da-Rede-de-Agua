@@ -104,8 +104,12 @@ salve o ícone na pasta e acrescente uma linha na tabela. Válvulas fechadas no 
 fechadas na simulação de manobra. Os ícones e as linhas da rede têm tamanho fixo na tela
 (`tamanhoPx` em `COMPONENTES_GEO`), e a legenda aparece no botão "Ver Legenda".
 
-**Ligações:** por padrão valem só as ligações informadas no campo `conexoes` de cada componente
-(códigos dos equipamentos a jusante, separados por vírgula), como nos SVGs. Sem esse campo, o
+**Ligações:** por padrão valem só as ligações informadas no campo `Conexões` (ou `conexoes`) de cada
+componente, com os itens a jusante separados por vírgula. Cada item pode ser:
+o **código** de outro componente (ex.: `VMA-1396977`), a **Setorização** dos conjuntos (ex.: `1`, que liga
+todos os polígonos com `Setorização` = 1) ou o **OBJECTID** de outro componente (ex.: `94`). Se o número
+existir como setor e como OBJECTID, vale o setor; para escolher, use `S1` (setor) ou `ID1` (OBJECTID).
+Ao clicar no componente, os itens ligados piscam em cadeia, e a simulação de manobra segue as mesmas ligações. Sem esse campo, o
 componente fica sem ligações: a rota, o balanço e a manobra não o seguem. Para a área calcular as
 ligações pela geometria da rede, acrescente `conexoes: 'geometria'` no `geojson` da área. Aí o ponto é
 encaixado no trecho mais próximo (até 10 m), trechos que dividem um vértice ficam ligados, e uma ponta
