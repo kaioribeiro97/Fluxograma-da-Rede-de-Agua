@@ -48,6 +48,18 @@ export function aplicarStatusNoMapa() {
     return { semDados: semDados.length, alertas: emAlerta.length };
 }
 
+// Áreas do GIS: a marca vai dentro do próprio ícone (tamanho fixo na tela em qualquer zoom).
+// Medidas em unidades do ícone (o ícone tem 30). Devolve false se o elemento não tem ícone do GIS.
+function marcaNoIcone(el, cls, criar, atras = false) {
+    const ic = el.querySelector && el.querySelector('.geo-icone');
+    if (!ic) return false;
+    const g = svgNovo('g', { class: cls + ' marca-no-icone', 'pointer-events': 'none' });
+    criar(g);
+    if (atras) ic.insertBefore(g, ic.firstChild); else ic.appendChild(g);
+    return true;
+}
+const limparNoIcone = (svg, cls) => svg.querySelectorAll('.marca-no-icone.' + cls).forEach(m => m.remove());
+
 function camada(svg, id, antesDe) {
     svg.querySelectorAll('#' + id).forEach(c => c.remove());
     const g = svgNovo('g', { id, 'pointer-events': 'none' });
@@ -58,8 +70,12 @@ function camada(svg, id, antesDe) {
 
 function desenharCamadaStatus(svg, itens) {
     const g = camada(svg, 'camada-status', 'camada-alertas');
+    limparNoIcone(svg, 'mi-status');
     const kpx = pixelsPorUnidadeMarcas(svg);
     itens.forEach(({ el, parcial }) => {
+        if (marcaNoIcone(el, 'mi-status', m => m.appendChild(svgNovo('rect', {
+            class: 'mi-status-rect' + (parcial ? ' parcial' : ''), x: -19, y: -19, width: 38, height: 38, rx: 5,
+            'stroke-width': 2.5, 'stroke-dasharray': '7 5' })))) return;
         const c = caixaNaRaiz(svg, el);
         if (!c) return;
         const folga = 3 / kpx;
@@ -74,8 +90,14 @@ function desenharCamadaStatus(svg, itens) {
 // Halo e ondas de radar em cada equipamento em alerta (camada própria, não bloqueia cliques)
 function desenharCamadaAlertas(svg, elementos) {
     const g = camada(svg, 'camada-alertas');
+    limparNoIcone(svg, 'mi-alerta');
     const kpx = pixelsPorUnidadeMarcas(svg);
     elementos.forEach(el => {
+        if (marcaNoIcone(el, 'mi-alerta', m => {
+            m.appendChild(svgNovo('circle', { class: 'fp-halo', r: 22 }));
+            m.appendChild(svgNovo('circle', { class: 'mi-radar', r: 22, 'stroke-width': 3 }));
+            m.appendChild(svgNovo('circle', { class: 'mi-radar r2', r: 22, 'stroke-width': 3 }));
+        }, true)) return;
         const c = caixaNaRaiz(svg, el);
         if (!c) return;
         const cx = (c.minX + c.maxX) / 2, cy = (c.minY + c.maxY) / 2;
@@ -103,7 +125,7 @@ export function removerDestaques() {
     document.querySelectorAll('.highlight-blink, .search-highlight-target').forEach(el => {
         el.classList.remove('highlight-blink', 'search-highlight-target');
     });
-    document.querySelectorAll('#camada-rota').forEach(c => c.remove());
+    document.querySelectorAll('#camada-rota, .marca-no-icone.mi-rota').forEach(c => c.remove());
 }
 
 export function destacarConexoesEmCadeia(el) {
@@ -124,10 +146,13 @@ function marcarRotaEquipamentos(elementos) {
     rotaAtual = elementos;
     if (!svg) return;
     svg.querySelectorAll('#camada-rota').forEach(c => c.remove());
+    limparNoIcone(svg, 'mi-rota');
     if (!elementos.length) return;
     const kpx = pixelsPorUnidadeMarcas(svg);
     const g = svgNovo('g', { id: 'camada-rota', 'pointer-events': 'none' });
     elementos.forEach(el => {
+        if (marcaNoIcone(el, 'mi-rota', m => m.appendChild(svgNovo('rect', {
+            class: 'mi-rota-rect', x: -19, y: -19, width: 38, height: 38, rx: 6, 'stroke-width': 2.5 })))) return;
         const c = caixaNaRaiz(svg, el);
         if (!c) return;
         const w = c.maxX - c.minX, h = c.maxY - c.minY;

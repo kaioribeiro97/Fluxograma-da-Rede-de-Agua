@@ -59,7 +59,7 @@ export function alternarFechamento(el) {
 }
 
 function limparCamada() {
-    document.querySelectorAll('#camada-manobra').forEach(c => c.remove());
+    document.querySelectorAll('#camada-manobra, .manobra-no-icone').forEach(c => c.remove());
     document.querySelectorAll('.manobra-trecho').forEach(e => e.classList.remove('manobra-trecho'));
     document.querySelectorAll('.manobra-conjunto').forEach(e => e.classList.remove('manobra-conjunto'));
 }
@@ -154,6 +154,23 @@ function recalcular() {
 function desenhar(svg, r) {
     const kpx = pixelsPorUnidadeMarcas(svg);
     const g = svgNovo('g', { id: 'camada-manobra', 'pointer-events': 'none' });
+    // Áreas do GIS: a marca vai dentro do próprio ícone (que já tem tamanho fixo na tela),
+    // então acompanha o ícone em qualquer zoom, sem depender de redesenho nem de CSS.
+    // Medidas em unidades do ícone: o ícone tem 30 unidades.
+    const noIcone = (el, fechado) => {
+        const ic = el.querySelector && el.querySelector('.geo-icone');
+        if (!ic) return false;
+        const m = svgNovo('g', { class: 'manobra-no-icone', 'pointer-events': 'none' });
+        const r = 19;
+        m.appendChild(svgNovo('rect', { class: fechado ? 'mi-fechado' : 'mi-afetado', x: -r, y: -r, width: 2 * r, height: 2 * r, rx: 5,
+            'stroke-width': fechado ? 3.5 : 3, ...(fechado ? {} : { 'stroke-dasharray': '7 4' }) }));
+        if (fechado) {
+            const d = 11;
+            m.appendChild(svgNovo('path', { class: 'mi-x', d: `M${-d} ${-d}L${d} ${d}M${-d} ${d}L${d} ${-d}`, 'stroke-width': 4.5, 'stroke-linecap': 'round' }));
+        }
+        ic.appendChild(m);
+        return true;
+    };
     const caixa = (el, cls) => {
         const c = caixaNaRaiz(svg, el);
         if (!c) return null;
@@ -162,9 +179,10 @@ function desenhar(svg, r) {
         return c;
     };
     r.caixas.forEach(el => { if (el.dataset.localidade) el.classList.add('manobra-conjunto'); else caixa(el, 'manobra-afetado'); });
-    r.equipamentos.forEach(el => caixa(el, 'manobra-afetado'));
+    r.equipamentos.forEach(el => { if (!noIcone(el, false)) caixa(el, 'manobra-afetado'); });
     r.trechos.forEach(el => el.classList.add('manobra-trecho'));
     r.fechados.forEach(el => {
+        if (noIcone(el, true)) return;
         const c = caixa(el, 'manobra-fechado');
         if (!c) return;
         const cx = (c.minX + c.maxX) / 2, cy = (c.minY + c.maxY) / 2, d = Math.max(8 / kpx, Math.min(c.maxX - c.minX, c.maxY - c.minY) * 0.35);

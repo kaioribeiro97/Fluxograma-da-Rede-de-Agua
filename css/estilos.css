@@ -757,6 +757,16 @@ svg[data-topologia="geo"] .interactive-element:hover { filter: brightness(0.85) 
    nas áreas do GIS os contornos das marcas usam --px (1 pixel de tela) */
 svg[data-topologia="geo"] :is(.manobra-fechado, .manobra-x, .manobra-afetado, .rota-marca, .fp-radar, .status-marca) { vector-effect: none; }
 svg[data-topologia="geo"] .manobra-fechado { stroke-width: calc(2.5 * var(--px, 1)); }
+/* Marcas da manobra dentro do ícone (áreas do GIS) */
+.manobra-no-icone .mi-fechado { fill: rgba(176, 0, 32, 0.14); stroke: var(--cor-fechado); }
+.manobra-no-icone .mi-afetado { fill: rgba(255, 140, 0, 0.16); stroke: var(--cor-manobra); }
+.manobra-no-icone .mi-x { stroke: var(--cor-fechado); fill: none; }
+/* Rota, alarme e "sem dados" dentro do ícone (áreas do GIS) */
+.mi-rota-rect { fill: rgba(255, 0, 0, 0.03); stroke: var(--cor-rota); stroke-opacity: 0.75; }
+.mi-status-rect { fill: rgba(120, 125, 135, 0.08); stroke: var(--cor-sem-dados); }
+.mi-status-rect.parcial { fill: none; }
+.mi-radar { fill: none; stroke: #ff1744; transform-box: fill-box; transform-origin: center; opacity: 0; animation: fpRadar 2.2s ease-out infinite; }
+.mi-radar.r2 { animation-delay: 1.1s; }
 svg[data-topologia="geo"] .manobra-x { stroke-width: calc(3 * var(--px, 1)); }
 svg[data-topologia="geo"] .manobra-afetado { stroke-width: calc(2 * var(--px, 1)); stroke-dasharray: calc(6 * var(--px, 1)) calc(3 * var(--px, 1)); }
 svg[data-topologia="geo"] .rota-marca { stroke-width: calc(1.25 * var(--px, 1)); }
@@ -869,7 +879,7 @@ path.geo-conjunto.highlight-blink { fill: var(--cor-rota) !important; fill-opaci
     #svg-wrapper { position: static !important; transform: none !important; opacity: 1 !important; }
     #svg-wrapper svg { width: 100% !important; height: 160mm !important; break-inside: avoid; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    .fp-radar { display: none; }
+    .fp-radar, .mi-radar { display: none; }
     .fp-halo { opacity: 0.7; }
     #gaveta { position: static; transform: none !important; width: auto; box-shadow: none; border: none; backdrop-filter: none; break-before: page; display: none; }
     #gaveta.active { display: block; }
