@@ -329,6 +329,8 @@ function resolverComponente(props) {
     const estado = campo(props, ['estado', ...lista(cc.estado)]);
     t.fechado = !!t.iconeFechado && estado !== null && (cfg.valoresFechado || ['0']).includes(semAcento(estado));
     if (t.iconeFechado && estado !== null) t.estado = t.fechado ? 'Fechada' : 'Aberta';
+    // Nos outros componentes, um texto (OPERANDO, DESATIVADO, PARADO…) vira o selo de situação do painel
+    else if (estado !== null && !/^\d+$/.test(String(estado).trim())) t.situacao = String(estado).trim();
     t.iconeAtual = t.fechado ? t.iconeFechado : t.icone;
 
     const fonteCampo = campo(props, ['fonte']);
@@ -559,6 +561,7 @@ function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, 
         if (t.codigo) { dados.nomenclatura = t.codigo; dados.nome = `${t.equipamento} ${t.codigo}`; }
         else if (!dados.nome) dados.nome = t.equipamento;
         if (t.estado) dados.estado = t.estado;
+        if (t.situacao && !dados.status) dados.status = t.situacao;
         // Nomes do Utility Network que o painel mostra com outro nome
         if (dados.diametro === undefined && Number(c.props.diameter) > 0) dados.diametro = `${c.props.diameter} mm`;
         if (dados.observacao === undefined && c.props.notes) dados.observacao = c.props.notes;

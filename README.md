@@ -98,6 +98,7 @@ Campos da camada de componentes (um ponto por macro, VRP, reservatório, válvul
 **Tipos e ícones dos componentes:** se a camada vier direto do Utility Network, sem o campo
 `equipamento`, o tipo sai de `ASSETGROUP`/`ASSETTYPE` pela tabela `COMPONENTES_GEO.tipos` do
 `js/config.js`. O código vem do campo `codigo`, e o estado das válvulas vem de `presentstatus` (0 = fechada).
+Nos outros componentes, um texto em `presentstatus` (ex.: `OPERANDO`, `DESATIVADO`) aparece como selo de situação no painel.
 Os ícones são os SVGs da pasta `geo/Componentes/`, com o nome indicado na tabela. Para um tipo novo,
 salve o ícone na pasta e acrescente uma linha na tabela. Válvulas fechadas no cadastro já entram
 fechadas na simulação de manobra. Os ícones e as linhas da rede têm tamanho fixo na tela
