@@ -467,6 +467,8 @@ export function ajustarIcones(svg, escala, escalaInicial) {
     svg.querySelectorAll('.geo-icone').forEach(g => g.setAttribute('transform', `scale(${s})`));
     // Linhas da rede também com espessura em pixels (engrossam só um pouco ao aproximar)
     svg.style.setProperty('--u', num(Math.min(Math.max(Math.pow(aproximacao, 0.3), 1), 2.5) / escala, 5));
+    // 1 pixel de tela em unidades do desenho (contornos das marcas de manobra, rota e alarme)
+    svg.style.setProperty('--px', num(1 / escala, 5));
     // Nomes de válvulas, descargas etc. só aparecem bem aproximado
     svg.classList.toggle('geo-afastado', aproximacao < (cfg.zoomNomes || 4));
 }

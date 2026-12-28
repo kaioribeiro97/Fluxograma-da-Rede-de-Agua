@@ -378,6 +378,15 @@ export function pixelsPorMetro() {
     return mapa.scale * pixelsPorUnidadeBase(mapa.svg);
 }
 
+// Medida para as marcas (X da manobra, molduras, halos):
+//   áreas do GIS -> pixels de tela no zoom atual (as marcas são redesenhadas quando o zoom para,
+//                   então ficam do mesmo tamanho na tela, como os ícones)
+//   SVGs         -> pixels com o zoom em 1 (as marcas crescem junto com o desenho)
+export function pixelsPorUnidadeMarcas(svg) {
+    const k = pixelsPorUnidade(svg);
+    return svg && svg.getAttribute('data-topologia') === 'geo' ? k * mapa.scale : k;
+}
+
 // Pixels de tela por unidade do desenho (com o zoom em 1)
 export function pixelsPorUnidade(svg) {
     const vb = svg.viewBox && svg.viewBox.baseVal;

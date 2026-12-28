@@ -9,7 +9,7 @@ import { LIMIAR_FP, UNIDADES } from './config.js';
 import { leiturasDoElemento, telemetria, fpDoElemento, dadosCarregados } from './dados.js';
 import { obterDadosElemento, estaDesativado } from './rede.js';
 import { svgNovo, caixaNaRaiz, escaparHtml, fmtNum, fmtDataHora } from './util.js';
-import { mapa, pixelsPorUnidade } from './mapa.js';
+import { mapa, pixelsPorUnidadeMarcas } from './mapa.js';
 
 const tooltip = document.getElementById('tooltip');
 
@@ -58,7 +58,7 @@ function camada(svg, id, antesDe) {
 
 function desenharCamadaStatus(svg, itens) {
     const g = camada(svg, 'camada-status', 'camada-alertas');
-    const kpx = pixelsPorUnidade(svg);
+    const kpx = pixelsPorUnidadeMarcas(svg);
     itens.forEach(({ el, parcial }) => {
         const c = caixaNaRaiz(svg, el);
         if (!c) return;
@@ -74,7 +74,7 @@ function desenharCamadaStatus(svg, itens) {
 // Halo e ondas de radar em cada equipamento em alerta (camada própria, não bloqueia cliques)
 function desenharCamadaAlertas(svg, elementos) {
     const g = camada(svg, 'camada-alertas');
-    const kpx = pixelsPorUnidade(svg);
+    const kpx = pixelsPorUnidadeMarcas(svg);
     elementos.forEach(el => {
         const c = caixaNaRaiz(svg, el);
         if (!c) return;
@@ -125,7 +125,7 @@ function marcarRotaEquipamentos(elementos) {
     if (!svg) return;
     svg.querySelectorAll('#camada-rota').forEach(c => c.remove());
     if (!elementos.length) return;
-    const kpx = pixelsPorUnidade(svg);
+    const kpx = pixelsPorUnidadeMarcas(svg);
     const g = svgNovo('g', { id: 'camada-rota', 'pointer-events': 'none' });
     elementos.forEach(el => {
         const c = caixaNaRaiz(svg, el);

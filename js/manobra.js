@@ -3,7 +3,7 @@
 // O usuário "fecha" registros/equipamentos; tudo o que fica a jusante deles
 // (seguindo data-conexoes e data-vrps-conectadas) é considerado sem abastecimento.
 // =========================================================================
-import { mapa, pixelsPorUnidade } from './mapa.js';
+import { mapa, pixelsPorUnidadeMarcas } from './mapa.js';
 import { obterDadosElemento, ehInterativo, rotuloElemento } from './rede.js';
 import { abrirGaveta, fecharGaveta, definirSubtitulo } from './gaveta.js';
 import { svgNovo, caixaNaRaiz, escaparHtml, fmtNum, fmtDataHoraCompleta, baixarArquivo, linhaCsv, nomeArquivo } from './util.js';
@@ -152,7 +152,7 @@ function recalcular() {
 }
 
 function desenhar(svg, r) {
-    const kpx = pixelsPorUnidade(svg);
+    const kpx = pixelsPorUnidadeMarcas(svg);
     const g = svgNovo('g', { id: 'camada-manobra', 'pointer-events': 'none' });
     const caixa = (el, cls) => {
         const c = caixaNaRaiz(svg, el);
