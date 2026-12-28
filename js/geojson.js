@@ -11,7 +11,7 @@
 // RedeGeo (rede.js) faz o rastreamento de isolamento a partir das fontes.
 // =========================================================================
 import { escaparHtml } from './util.js';
-import { MAPA_FUNDO, COMPONENTES_GEO } from './config.js';
+import { MAPA_FUNDO, COMPONENTES_GEO, ZOOM } from './config.js';
 
 const TOL_ENCAIXE_M = 0.5;       // ponta de trecho "quase" encostando em outro
 const TOL_COMPONENTE_M = 10;     // distância máxima de um componente até a rede
@@ -238,7 +238,8 @@ export async function geojsonParaSvg(area) {
     comps.forEach(c => { c.tipo = resolverComponente(c.props); });
     const icones = await carregarIcones([...new Set(comps.flatMap(c => [c.tipo.iconeAtual, c.tipo.icone]).filter(Boolean))]);
 
-    return montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, fundo, icones });
+    const geo = [minLon, maxLat, kx, ky, esq, MARGEM_M].map(v => +v.toFixed(9)).join(' ');
+    return montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, fundo, icones, geo });
 }
 
 const lonParaX = (lon, z) => (lon + 180) / 360 * 2 ** z;
@@ -271,6 +272,59 @@ function blocosDoMapa(lim, P) {
     return blocos;
 }
 
+// Ao aproximar, carrega blocos de nível maior só na parte visível, para o
+// mapa de fundo continuar nítido. Chamado quando o zoom/arraste para.
+//   pxPorMetro -> pixels de tela por metro no zoom atual
+//   visivel    -> retângulo visível em coordenadas do desenho {x0, y0, x1, y1}
+export function detalharMapaFundo(svg, pxPorMetro, visivel) {
+    const grupo = svg && svg.querySelector('#geo-mapa-detalhe');
+    const base = svg && svg.querySelector('#geo-mapa-fundo image[data-bloco]');
+    if (!grupo || !base || !pxPorMetro || !visivel) return;
+    if (svg.querySelector('#geo-mapa-fundo').style.display === 'none') return;
+    const [minLon, maxLat, kx, ky, esq, margem] = (svg.getAttribute('data-geo') || '').split(' ').map(Number);
+    if (!kx) return;
+    const zBase = +base.dataset.bloco.split('/')[0];
+    const lat = maxLat - (visivel.y0 + visivel.y1) / 2 / ky;
+    // nível em que 1 pixel do bloco ≈ 1 pixel da tela
+    const metrosPorPxZ0 = 156543.034 * Math.cos(lat * Math.PI / 180);
+    const zMax = Math.min(ZOOM.zoomMaxFundo || 19, 19);
+    let z = Math.min(Math.round(Math.log2(metrosPorPxZ0 * pxPorMetro * (window.devicePixelRatio > 1 ? 1.5 : 1))), zMax);
+    if (z <= zBase) { grupo.replaceChildren(); return; }
+    const lon = x => minLon + (x - esq) / kx, latDe = y => maxLat - (y - margem) / ky;
+    const P = ([lo, la]) => [(lo - minLon) * kx + esq, (maxLat - la) * ky + margem];
+    let x0, x1, y0, y1;
+    for (; z > zBase; z--) {
+        x0 = Math.floor(lonParaX(lon(visivel.x0), z)); x1 = Math.floor(lonParaX(lon(visivel.x1), z));
+        y0 = Math.floor(latParaY(latDe(visivel.y0), z)); y1 = Math.floor(latParaY(latDe(visivel.y1), z));
+        if ((x1 - x0 + 1) * (y1 - y0 + 1) <= (ZOOM.maxBlocosDetalhe || 120)) break;
+    }
+    if (z <= zBase) { grupo.replaceChildren(); return; }
+    const servidor = servidoresFundo()[+(svg.dataset.servidorFundo || 0)] || servidoresFundo()[0];
+    const existentes = new Map([...grupo.children].map(img => [img.dataset.bloco, img]));
+    const novos = [];
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+        const chave = `${z}/${x}/${y}`;
+        if (existentes.has(chave)) { novos.push(existentes.get(chave)); existentes.delete(chave); continue; }
+        const [ax, ay] = P([xParaLon(x, z), yParaLat(y, z)]);
+        const [bx, by] = P([xParaLon(x + 1, z), yParaLat(y + 1, z)]);
+        const img = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+        img.dataset.bloco = chave;
+        img.setAttribute('x', num(ax, 2)); img.setAttribute('y', num(ay, 2));
+        img.setAttribute('width', num(bx - ax + 0.05, 2)); img.setAttribute('height', num(by - ay + 0.05, 2));
+        img.setAttribute('preserveAspectRatio', 'none');
+        // O bloco só aparece depois de carregado: enquanto isso, fica o mapa base por baixo
+        img.style.opacity = '0';
+        img.addEventListener('load', () => { img.style.opacity = '1'; }, { once: true });
+        img.addEventListener('error', () => img.remove(), { once: true });
+        img.setAttribute('href', urlDoBloco(servidor, z, x, y));
+        novos.push(img);
+    }
+    // Os blocos antigos ficam por baixo até os novos carregarem, e então saem
+    const antigos = [...existentes.values()];
+    grupo.replaceChildren(...antigos, ...novos);
+    if (antigos.length) setTimeout(() => antigos.forEach(a => a.remove()), 1500);
+}
+
 // Troca de servidor: chamado depois que o SVG entra na página.
 // Se vários blocos falharem (servidor fora do ar, bloqueado pela rede da
 // empresa ou pedindo chave), passa todos para o próximo servidor da lista.
@@ -293,6 +347,8 @@ export function vigiarMapaFundo(svg) {
             return;
         }
         console.warn('Mapa de fundo: trocando para', servidores[atual].url);
+        svg.dataset.servidorFundo = atual;
+        svg.querySelectorAll('#geo-mapa-detalhe image').forEach(i => i.remove());
         imagens.forEach(img => {
             const [z, x, y] = img.dataset.bloco.split('/').map(Number);
             img.setAttribute('href', urlDoBloco(servidores[atual], z, x, y));
@@ -504,14 +560,14 @@ function atributosDados(props) {
     }).filter(Boolean).join(' ');
 }
 
-function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, fundo, icones }) {
+function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, fundo, icones, geo }) {
     legendas.set(area.id, legendaHtml(itensLegenda(comps, icones)));
     const W = num(largura, 0), H = num(altura, 0);
     // Conexões pela geometria só quando a área pede (conexoes: 'geometria');
     // senão valem as conexões informadas no campo "conexoes" de cada componente
     const pelaGeometria = area.geojson.conexoes === 'geometria';
     const out = [];
-    out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" data-topologia="geo"${pelaGeometria ? ' data-rede="geometria"' : ''} data-area="${att(area.id)}" data-esc="${num(esc, 3)}">`);
+    out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" data-topologia="geo"${pelaGeometria ? ' data-rede="geometria"' : ''} data-area="${att(area.id)}" data-esc="${num(esc, 3)}" data-geo="${geo}">`);
     if (icones.size) {
         out.push('<defs>');
         icones.forEach(ic => out.push(`<symbol id="${ic.id}" viewBox="${att(ic.viewBox)}">${ic.conteudo}</symbol>`));
@@ -523,6 +579,8 @@ function montarSvg({ area, largura, altura, esc, trechos, conjs, comps, campos, 
         out.push(`<g id="geo-mapa-fundo" opacity="${MAPA_FUNDO.opacidade ?? 0.85}" pointer-events="none">`);
         fundo.forEach(b => out.push(`<image href="${att(b.url)}" data-bloco="${b.z}/${b.bx}/${b.by}" x="${num(b.x, 2)}" y="${num(b.y, 2)}" width="${num(b.w + 0.3, 2)}" height="${num(b.h + 0.3, 2)}" preserveAspectRatio="none"/>`));
         out.push('</g>');
+        // Blocos mais detalhados da parte visível, carregados ao aproximar (detalharMapaFundo)
+        out.push(`<g id="geo-mapa-detalhe" opacity="${MAPA_FUNDO.opacidade ?? 0.85}" pointer-events="none"></g>`);
     }
 
     // Conjuntos (caixas de área: data-id + data-localidade)

@@ -1,7 +1,7 @@
 // =========================================================================
 // MAPA: carregamento do SVG, zoom, arraste e minimapa
 // =========================================================================
-import { ESCALA_INICIAL, ESCALA_MIN, ESCALA_MAX, LIMIAR_ARRASTO_PX } from './config.js';
+import { ESCALA_INICIAL, ESCALA_MIN, ESCALA_MAX, LIMIAR_ARRASTO_PX, ZOOM } from './config.js';
 import { criarRede, obterDadosElemento } from './rede.js';
 import { geojsonParaSvg, vigiarMapaFundo, ajustarIcones } from './geojson.js';
 
@@ -45,15 +45,56 @@ export function updateTransform() {
         requestAnimationFrame(() => {
             rafPendente = false;
             ajustarIcones(mapa.svg, mapa.scale, mapa.escalaInicial);
+            atualizarEscala();
             atualizarMinimapa();
             ouvintesTransformacao.forEach(cb => cb());
         });
     }
 }
 
+// Limites do zoom: relativos ao desenho inteiro (SVG) ou em pixels por metro (GIS)
+function limitesEscala() {
+    const ini = mapa.escalaInicial || ESCALA_INICIAL;
+    let max = Math.max(ESCALA_MAX, ini * (ZOOM.maxVezes || 40));
+    if (mapa.svg && mapa.svg.getAttribute('data-topologia') === 'geo') {
+        max = Math.max(ini * 2, (ZOOM.maxPxPorMetro || 40) / pixelsPorUnidadeBase(mapa.svg));
+    }
+    return { min: Math.min(ESCALA_MIN, ini * 0.5), max };
+}
+export const escalaMaxima = () => limitesEscala().max;
+
+// Retângulo visível, em coordenadas do desenho
+export function areaVisivel() {
+    if (!mapa.svg) return null;
+    const m = mapa.svg.getScreenCTM && mapa.svg.getScreenCTM();
+    if (!m) return null;
+    const inv = m.inverse(), r = svgViewport.getBoundingClientRect();
+    const pt = (x, y) => new DOMPoint(x, y).matrixTransform(inv);
+    const a = pt(r.left, r.top), b = pt(r.right, r.bottom);
+    return { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) };
+}
+
+// Barra de escala: comprimento "redondo" (1, 2 ou 5 × 10ⁿ m) com até ~110 px
+const escalaEl = document.getElementById('escala-mapa');
+export function atualizarEscala() {
+    if (!escalaEl) return;
+    const ppm = pixelsPorMetro();
+    if (!ppm) return;
+    const alvo = 110 / ppm;
+    const pot = Math.pow(10, Math.floor(Math.log10(alvo)));
+    const metros = [5, 2, 1].map(k => k * pot).find(v => v <= alvo) || pot;
+    escalaEl.querySelector('.escala-barra').style.width = Math.round(metros * ppm) + 'px';
+    escalaEl.querySelector('.escala-texto').textContent = metros >= 1000 ? `${(metros / 1000).toLocaleString('pt-BR')} km` : `${metros.toLocaleString('pt-BR')} m`;
+    // 1 px de tela ≈ 0,2646 mm (96 dpi)
+    const razao = 1 / (ppm * 0.00026458);
+    const casas = Math.pow(10, Math.max(Math.floor(Math.log10(razao)) - 1, 0));
+    escalaEl.querySelector('.escala-razao').textContent = '1:' + (Math.round(razao / casas) * casas).toLocaleString('pt-BR');
+}
+
 // Aplica uma nova escala mantendo fixo o ponto (clientX, clientY) da tela
 export function zoomAt(clientX, clientY, novaEscala) {
-    novaEscala = Math.min(Math.max(novaEscala, ESCALA_MIN), ESCALA_MAX);
+    const lim = limitesEscala();
+    novaEscala = Math.min(Math.max(novaEscala, lim.min), lim.max);
     const r = svgViewport.getBoundingClientRect();
     const px = clientX - (r.left + r.width / 2);
     const py = clientY - (r.top + r.height / 2);
@@ -63,21 +104,43 @@ export function zoomAt(clientX, clientY, novaEscala) {
     mapa.scale = novaEscala;
     updateTransform();
 }
+// Zoom suave: a escala vai até o alvo em alguns quadros, mantendo o ponto sob o cursor.
+// Vários cliques/rodadas seguidos acumulam no mesmo alvo.
+let animZoom = null;
+export function zoomSuave(clientX, clientY, fator) {
+    const lim = limitesEscala();
+    const base = animZoom ? animZoom.alvo : mapa.scale;
+    const alvo = Math.min(Math.max(base * fator, lim.min), lim.max);
+    if (animZoom) { Object.assign(animZoom, { alvo, x: clientX, y: clientY }); return; }
+    if (Math.abs(alvo - mapa.scale) < 1e-9) return;
+    animZoom = { alvo, x: clientX, y: clientY };
+    const passo = () => {
+        if (!animZoom) return;
+        const { alvo: a, x, y } = animZoom;
+        const r = Math.log(a / mapa.scale);
+        if (Math.abs(r) < 0.004) { zoomAt(x, y, a); animZoom = null; return; }
+        zoomAt(x, y, mapa.scale * Math.exp(r * 0.28));
+        requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+}
+const pararZoomSuave = () => { animZoom = null; };
 function zoomCentro(fator) {
     const r = svgViewport.getBoundingClientRect();
-    zoomAt(r.left + r.width / 2, r.top + r.height / 2, mapa.scale * fator);
+    zoomSuave(r.left + r.width / 2, r.top + r.height / 2, fator);
 }
-export const zoomIn = () => zoomCentro(1.3);
-export const zoomOut = () => zoomCentro(1 / 1.3);
+export const zoomIn = () => zoomCentro(ZOOM.passoBotao || 1.8);
+export const zoomOut = () => zoomCentro(1 / (ZOOM.passoBotao || 1.8));
 
 // Enquadra o desenho inteiro na tela (com folga para a barra superior)
 export function resetZoom() {
+    pararZoomSuave();
     const w = svgWrapper.offsetWidth, h = svgWrapper.offsetHeight;
     const r = svgViewport.getBoundingClientRect();
     const topo = document.getElementById('top-controls').getBoundingClientRect().bottom - r.top;
     const altUtil = r.height - Math.max(topo, 0) - 24;
     if (w && h && r.width && altUtil > 0) {
-        mapa.scale = Math.min(Math.max(Math.min((r.width - 32) / w, altUtil / h), ESCALA_MIN), ESCALA_MAX);
+        mapa.scale = Math.min(Math.max(Math.min((r.width - 32) / w, altUtil / h), 0.001), 1000);
         mapa.ty = Math.max(topo, 0) / 2;
     } else {
         mapa.scale = ESCALA_INICIAL;
@@ -101,6 +164,7 @@ export function iniciarInteracoes({ aoClicar, aoPassar, aoSair }) {
             dragOrigemX = startX = e.clientX; dragOrigemY = startY = e.clientY;
             svgViewport.classList.add('dragging');
         } else if (pointers.size === 2) {
+            pararZoomSuave();
             // Pinça: dois dedos fazem zoom e nunca contam como clique
             isDragging = false; dragMoved = true;
             const [a, b] = [...pointers.values()];
@@ -146,8 +210,37 @@ export function iniciarInteracoes({ aoClicar, aoPassar, aoSair }) {
 
     svgViewport.addEventListener('wheel', (e) => {
         e.preventDefault();
-        zoomAt(e.clientX, e.clientY, mapa.scale * Math.exp(-e.deltaY * 0.001));
+        let dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+        // Pinça no touchpad (chega com ctrlKey) e rolagem fina: zoom direto, acompanhando o gesto
+        if (e.ctrlKey || Math.abs(dy) < 40) {
+            pararZoomSuave();
+            zoomAt(e.clientX, e.clientY, mapa.scale * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.003)));
+            return;
+        }
+        // Roda do mouse: passos firmes e animados
+        const passo = ZOOM.passoRoda || 1.35;
+        const n = Math.max(-3, Math.min(3, -dy / 100));
+        zoomSuave(e.clientX, e.clientY, Math.pow(passo, Math.abs(n) < 1 ? Math.sign(n) : n));
     }, { passive: false });
+
+    // Duplo clique num ponto vazio: aproxima ali (com Shift, afasta)
+    svgViewport.addEventListener('dblclick', (e) => {
+        if (e.target.closest && e.target.closest('.interactive-element')) return;
+        e.preventDefault();
+        const f = ZOOM.passoBotao || 1.8;
+        zoomSuave(e.clientX, e.clientY, e.shiftKey ? 1 / f : f);
+    });
+
+    // Teclado: + e − aproximam e afastam, 0 volta ao desenho inteiro
+    window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || !mapa.svg) return;
+        const alvo = e.target;
+        if (alvo && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName))) return;
+        if (document.body.classList.contains('na-inicio')) return;
+        if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomIn(); }
+        else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomOut(); }
+        else if (e.key === '0') { e.preventDefault(); resetZoom(); }
+    });
 
     // Clique e teclado nos equipamentos (delegação: vale para qualquer SVG carregado)
     svgWrapper.addEventListener('click', (e) => {
@@ -248,7 +341,8 @@ export async function buscarSvgTexto(area) {
 export function centralizarElemento(el, escala) {
     if (!el) return;
     // Aproxima ~3x em relação ao desenho inteiro (vale para desenhos grandes e pequenos)
-    if (!escala) escala = Math.min(Math.max(mapa.escalaInicial * 3, mapa.scale), ESCALA_MAX);
+    pararZoomSuave();
+    if (!escala) escala = Math.min(Math.max(mapa.escalaInicial * 3, mapa.scale), escalaMaxima());
     const anterior = { s: mapa.scale, x: mapa.tx, y: mapa.ty };
 
     // 1) Mede a posição final SEM transição
@@ -270,6 +364,18 @@ export function centralizarElemento(el, escala) {
     mapa.scale = escala; mapa.tx = alvoX; mapa.ty = alvoY;
     updateTransform();
     setTimeout(() => { svgWrapper.style.transition = 'opacity 0.3s'; atualizarMinimapa(); }, 650);
+}
+
+// Pixels de tela por unidade do desenho com o zoom em 1, sem depender da escala atual
+function pixelsPorUnidadeBase(svg) {
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    const w = svgWrapper.offsetWidth;
+    return (vb && vb.width && w) ? w / vb.width : 1;
+}
+// Pixels de tela por metro, nas áreas do GIS (o desenho é em metros)
+export function pixelsPorMetro() {
+    if (!mapa.svg || mapa.svg.getAttribute('data-topologia') !== 'geo') return null;
+    return mapa.scale * pixelsPorUnidadeBase(mapa.svg);
 }
 
 // Pixels de tela por unidade do desenho (com o zoom em 1)

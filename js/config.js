@@ -108,4 +108,12 @@ export const DADOS_TTL_MS = 10 * 60 * 1000;           // tempo em que o arquivo 
 export const UNIDADES = { pressao: 'mca', vazao: 'l/s' };
 
 export const ESCALA_INICIAL = 0.4, ESCALA_MIN = 0.05, ESCALA_MAX = 10;
+export const ZOOM = {
+    maxVezes: 40,          // fluxogramas em SVG: aproxima até 40x o desenho inteiro
+    maxPxPorMetro: 40,     // áreas do GIS: aproxima até 1 m = 40 px na tela (nível de lote/calçada)
+    passoBotao: 1.8,       // cada clique no + ou − (e duplo clique) multiplica o zoom por isso
+    passoRoda: 1.35,       // cada "clique" da roda do mouse
+    zoomMaxFundo: 18,      // nível máximo dos blocos do mapa de fundo ao aproximar (pode tentar 19 se a região tiver)
+    maxBlocosDetalhe: 120, // blocos de detalhe carregados de uma vez (só a parte visível)
+};
 export const LIMIAR_ARRASTO_PX = 5;                   // abaixo disso, o gesto é um clique, não um arrasto
